@@ -3,6 +3,8 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
@@ -21,3 +23,10 @@ jobs:
         with:
           name: espresso-pop-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Pubblica l'APK nella pagina Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk EspressoPop.apk
+          TAG="v0.1-build${{ github.run_number }}"
+          gh release create "$TAG" EspressoPop.apk --title "Espresso Pop 0.1 (build ${{ github.run_number }})" --notes "APK di prova da installare sul telefono Android." --latest
