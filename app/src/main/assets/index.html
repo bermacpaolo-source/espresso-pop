@@ -426,9 +426,9 @@ const BAR_ITEMS=[
   {id:"neon",name:"L'insegna al neon",cost:20,x:41,y:22,w:18,z:5,say:"Di sera si vede da tutta la piazza!"},
   {id:"tazza-oro",name:"La tazza d'oro",cost:25,x:21,y:42,w:10,z:7,say:"La tazza d'oro dei baristi leggendari. Te la sei meritata!"},
 ];
-const ART_WORLDS=["sfondo-1-bancone.png","sfondo-2-torrefazione.png","sfondo-3-piantagione.png","sfondo-4-notte.png","sfondo-5-porto.png","sfondo-6-montagna.png","sfondo-7-viennese.png","sfondo-8-spazio.png"];
+const ART_WORLDS=["sfondo-1-bancone.jpg","sfondo-2-torrefazione.jpg","sfondo-3-piantagione.jpg","sfondo-4-notte.jpg","sfondo-5-porto.jpg","sfondo-6-montagna.jpg","sfondo-7-viennese.jpg","sfondo-8-spazio.jpg"];
 const worldArt={}, art={}, artStatus={loaded:[],failed:[]};
-const artReady=Promise.all([...Object.values(ART_SPRITES),...ART_WORLDS,"tazzina-lanciatore.png","logo.png","icona.png","mano.png","gettone.png","bar-sfondo.png","nonna.png",...BAR_ITEMS.map(b=>"bar-"+b.id+".png")].map(file=>new Promise(resolve=>{
+const artReady=Promise.all([...Object.values(ART_SPRITES),...ART_WORLDS,"tazzina-lanciatore.png","logo.png","icona.png","mano.png","gettone.png","bar-sfondo.jpg","nonna.png",...BAR_ITEMS.map(b=>"bar-"+b.id+".png")].map(file=>new Promise(resolve=>{
   const image=new Image();
   image.onload=()=>{ art[file]=image; artStatus.loaded.push(file); resolve(); };
   image.onerror=()=>{ artStatus.failed.push(file); resolve(); };
@@ -1208,7 +1208,7 @@ function starsSpent(){ return BAR_ITEMS.filter(b=>save.bar.includes(b.id)).reduc
 function showBar(newId){
   show("bar"); const avail=starsTotal()-starsSpent(); $("barStars").textContent=avail;
   const sc=$("scene"); const got=BAR_ITEMS.filter(b=>save.bar.includes(b.id));
-  let h = art["bar-sfondo.png"] ? `<img class="bg" src="${ART_ROOT}bar-sfondo.png" alt="">` : `<div class="empty">${got.length?`Hai già sistemato: ${got.map(b=>b.name.toLowerCase()).join(", ")}.<br>(Le immagini del bar arrivano presto.)`:"Il vecchio bar della nonna aspetta di tornare a vivere.<br>Usa le stelle dei livelli per rimetterlo a nuovo!"}</div>`;
+  let h = art["bar-sfondo.jpg"] ? `<img class="bg" src="${ART_ROOT}bar-sfondo.jpg" alt="">` : `<div class="empty">${got.length?`Hai già sistemato: ${got.map(b=>b.name.toLowerCase()).join(", ")}.<br>(Le immagini del bar arrivano presto.)`:"Il vecchio bar della nonna aspetta di tornare a vivere.<br>Usa le stelle dei livelli per rimetterlo a nuovo!"}</div>`;
   for(const b of [...got].sort((a,b)=>a.z-b.z)) if(art["bar-"+b.id+".png"]) h+=`<img class="${b.id===newId?"new":""}" src="${ART_ROOT}bar-${b.id}.png" alt="${b.name}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%">`;
   const last = newId ? BAR_ITEMS.find(b=>b.id===newId) : null;
   const say = last ? last.say : got.length===BAR_ITEMS.length ? "Il bar è tornato più bello di prima. Grazie, barista!" : got.length ? "Che bello vedere il bar che rinasce!" : "Ciao! Io sono la nonna Lina. Mi aiuti a sistemare il mio vecchio bar?";
