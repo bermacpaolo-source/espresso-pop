@@ -128,7 +128,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
 .scene>img.new{animation:arrive .8s cubic-bezier(.2,1.6,.4,1) both}
 @keyframes arrive{from{transform:scale(.2) translateY(40px);opacity:0;filter:brightness(2)}}
 .scene .empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:30px;color:var(--muted);font-weight:800}
-.scene .say{position:absolute;left:30%;bottom:4%;right:4%;background:rgba(255,247,234,.95);color:#3a1d10;border-radius:16px;padding:10px 12px;font-weight:800;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
+.scene .say{z-index:21;position:absolute;left:30%;bottom:4%;right:4%;background:rgba(255,247,234,.95);color:#3a1d10;border-radius:16px;padding:10px 12px;font-weight:800;font-size:14px;box-shadow:0 6px 16px rgba(0,0,0,.4)}
 .nextItem{width:100%;background:linear-gradient(#4b2b1d,#2f1a11);border-radius:20px;padding:14px;display:flex;gap:12px;align-items:center;box-shadow:inset 0 0 0 1px var(--line)}
 .nextItem b{font-family:var(--f-display);font-size:19px;display:block}
 .nextItem .btn{font-size:17px;padding:10px 18px;margin-left:auto;flex:none}
@@ -166,7 +166,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
       <button class="btn ghost sm" id="vibraBtn" aria-pressed="true">Vibrazione: sì</button>
       <button class="btn ghost sm" id="unlockBtn">Sblocca tutti (prova)</button>
     </div>
-    <p class="small">Versione di prova 0.5 · 80 livelli in 8 mondi</p>
+    <p class="small">Versione di prova 0.5.1 · 80 livelli in 8 mondi</p>
     <span class="pill coins" id="homeCoins"><span class="coin"></span><span class="cval">0</span></span>
   </section>
 
@@ -409,22 +409,22 @@ const ART_ROOT="grafica/";
 const ART_SPRITES={0:"bolla-caramello.png",1:"bolla-panna.png",2:"bolla-pistacchio.png",3:"bolla-frutti-di-bosco.png",4:"bolla-mirtillo.png",5:"bolla-menta.png",8:"zolletta.png",9:"chicco-oro.png",moka:"powerup-moka.png",capp:"powerup-cappuccino.png",grind:"powerup-macinino.png"};
 // Il Bar della Nonna: pezzi da comprare con le stelle. x,y,w in % della scena (2:3). Immagini bar-<id>.png (ChatGPT).
 const BAR_ITEMS=[
-  {id:"insegna",name:"L'insegna",cost:3,x:20,y:2,w:60,say:"Ecco l'insegna! Adesso la gente sa che il bar è riaperto."},
-  {id:"bancone",name:"Il bancone",cost:5,x:5,y:52,w:90,say:"Il vecchio bancone di legno, lucidato come una volta."},
-  {id:"macchina",name:"La macchina dell'espresso",cost:6,x:34,y:36,w:34,say:"La mia macchina! Sentila come fischia."},
-  {id:"macinino",name:"Il macinino",cost:8,x:70,y:40,w:16,say:"Chicchi macinati al momento: il segreto di un buon caffè."},
-  {id:"mensola",name:"La mensola delle tazzine",cost:9,x:4,y:22,w:34,say:"Le tazzine della mia collezione, una per ogni città."},
-  {id:"lavagna",name:"La lavagna del menù",cost:10,x:64,y:18,w:30,say:"Oggi: espresso, marocchino e la torta della casa."},
-  {id:"lampade",name:"Le lampade",cost:11,x:8,y:10,w:84,say:"Che luce calda! Sembra subito casa."},
-  {id:"vetrina",name:"La vetrina dei dolci",cost:12,x:6,y:42,w:26,say:"Cornetti, cannoli e biscotti. Assaggiane uno!"},
-  {id:"tavolino",name:"I tavolini",cost:13,x:4,y:70,w:40,say:"Così i clienti possono sedersi e chiacchierare."},
-  {id:"sedie",name:"Le sedie",cost:14,x:48,y:72,w:44,say:"Sedie di ferro, come quelle di una volta."},
-  {id:"piante",name:"Le piante",cost:15,x:84,y:54,w:15,say:"Un po' di verde fa sempre bene."},
-  {id:"quadri",name:"I quadri",cost:16,x:38,y:20,w:24,say:"Le foto del bar quando ero giovane. Che ricordi!"},
-  {id:"jukebox",name:"Il jukebox",cost:17,x:0,y:56,w:17,say:"Mettiamo un po' di musica!"},
-  {id:"gatto",name:"Il gatto del bar",cost:18,x:58,y:62,w:16,say:"Si chiama Moka. Dorme tutto il giorno sul bancone."},
-  {id:"neon",name:"L'insegna al neon",cost:20,x:28,y:28,w:44,say:"Di sera si vede da tutta la piazza!"},
-  {id:"tazza-oro",name:"La tazza d'oro",cost:25,x:44,y:47,w:12,say:"La tazza d'oro dei baristi leggendari. Te la sei meritata!"},
+  {id:"insegna",name:"L'insegna",cost:3,x:24,y:1,w:52,z:2,say:"Ecco l'insegna! Adesso la gente sa che il bar è riaperto."},
+  {id:"bancone",name:"Il bancone",cost:5,x:4,y:47,w:92,z:6,say:"Il vecchio bancone di legno, lucidato come una volta."},
+  {id:"macchina",name:"La macchina dell'espresso",cost:6,x:35,y:34.5,w:30,z:7,say:"La mia macchina! Sentila come fischia."},
+  {id:"macinino",name:"Il macinino",cost:8,x:67,y:35,w:11,z:7,say:"Chicchi macinati al momento: il segreto di un buon caffè."},
+  {id:"mensola",name:"La mensola delle tazzine",cost:9,x:1,y:33,w:32,z:3,say:"Le tazzine della mia collezione, una per ogni città."},
+  {id:"lavagna",name:"La lavagna del menù",cost:10,x:80,y:22,w:18,z:3,say:"Oggi: espresso, marocchino e la torta della casa."},
+  {id:"lampade",name:"Le lampade",cost:11,x:17,y:9,w:66,z:4,say:"Che luce calda! Sembra subito casa."},
+  {id:"vetrina",name:"La vetrina dei dolci",cost:12,x:62,y:58,w:30,z:8,say:"Cornetti, cannoli e biscotti. Assaggiane uno!"},
+  {id:"tavolino",name:"I tavolini",cost:13,x:14,y:74,w:46,z:9,say:"Così i clienti possono sedersi e chiacchierare."},
+  {id:"sedie",name:"Le sedie",cost:14,x:50,y:77,w:46,z:10,say:"Sedie di ferro, come quelle di una volta."},
+  {id:"piante",name:"Le piante",cost:15,x:88,y:57,w:12,z:9,say:"Un po' di verde fa sempre bene."},
+  {id:"quadri",name:"I quadri",cost:16,x:1,y:19,w:27,z:3,say:"Le foto del bar quando ero giovane. Che ricordi!"},
+  {id:"jukebox",name:"Il jukebox",cost:17,x:1,y:55,w:15,z:8,say:"Mettiamo un po' di musica!"},
+  {id:"gatto",name:"Il gatto del bar",cost:18,x:76,y:44,w:13,z:7,say:"Si chiama Moka. Dorme tutto il giorno sul bancone."},
+  {id:"neon",name:"L'insegna al neon",cost:20,x:41,y:22,w:18,z:5,say:"Di sera si vede da tutta la piazza!"},
+  {id:"tazza-oro",name:"La tazza d'oro",cost:25,x:21,y:42,w:10,z:7,say:"La tazza d'oro dei baristi leggendari. Te la sei meritata!"},
 ];
 const ART_WORLDS=["sfondo-1-bancone.png","sfondo-2-torrefazione.png","sfondo-3-piantagione.png","sfondo-4-notte.png","sfondo-5-porto.png","sfondo-6-montagna.png","sfondo-7-viennese.png","sfondo-8-spazio.png"];
 const worldArt={}, art={}, artStatus={loaded:[],failed:[]};
@@ -992,7 +992,7 @@ function drawHand(dt,t){
   }
   const sc=press?.9:1;
   ctx.save(); ctx.translate(hx,hy); ctx.scale(sc,sc);
-  if(art["mano.png"]) ctx.drawImage(art["mano.png"],-14,-6,52,52);
+  if(art["mano.png"]){ const m=art["mano.png"]; ctx.drawImage(m,-12,-4,48*m.width/m.height,48); }
   else { ctx.font="44px sans-serif"; ctx.textAlign="left"; ctx.textBaseline="top"; ctx.fillText("👆",-14,-6); ctx.textBaseline="alphabetic"; }
   ctx.restore(); ctx.globalAlpha=1;
 }
@@ -1209,10 +1209,10 @@ function showBar(newId){
   show("bar"); const avail=starsTotal()-starsSpent(); $("barStars").textContent=avail;
   const sc=$("scene"); const got=BAR_ITEMS.filter(b=>save.bar.includes(b.id));
   let h = art["bar-sfondo.png"] ? `<img class="bg" src="${ART_ROOT}bar-sfondo.png" alt="">` : `<div class="empty">${got.length?`Hai già sistemato: ${got.map(b=>b.name.toLowerCase()).join(", ")}.<br>(Le immagini del bar arrivano presto.)`:"Il vecchio bar della nonna aspetta di tornare a vivere.<br>Usa le stelle dei livelli per rimetterlo a nuovo!"}</div>`;
-  for(const b of got) if(art["bar-"+b.id+".png"]) h+=`<img class="${b.id===newId?"new":""}" src="${ART_ROOT}bar-${b.id}.png" alt="${b.name}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%">`;
+  for(const b of [...got].sort((a,b)=>a.z-b.z)) if(art["bar-"+b.id+".png"]) h+=`<img class="${b.id===newId?"new":""}" src="${ART_ROOT}bar-${b.id}.png" alt="${b.name}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%">`;
   const last = newId ? BAR_ITEMS.find(b=>b.id===newId) : null;
   const say = last ? last.say : got.length===BAR_ITEMS.length ? "Il bar è tornato più bello di prima. Grazie, barista!" : got.length ? "Che bello vedere il bar che rinasce!" : "Ciao! Io sono la nonna Lina. Mi aiuti a sistemare il mio vecchio bar?";
-  if(art["nonna.png"]) h+=`<img src="${ART_ROOT}nonna.png" alt="Nonna Lina" style="left:0;bottom:0;width:32%">`;
+  if(art["nonna.png"]) h+=`<img src="${ART_ROOT}nonna.png" alt="Nonna Lina" style="left:-2%;bottom:0;width:34%;z-index:20">`;
   h+=`<div class="say">${say}</div>`;
   sc.innerHTML=h;
   const next=BAR_ITEMS.find(b=>!save.bar.includes(b.id));
