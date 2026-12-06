@@ -3,12 +3,26 @@ android {
     namespace 'com.espressopop.game'
     compileSdk 34
     defaultConfig {
-        applicationId 'com.espressopop.game'
+        // Versione di prova: stesso identificativo e stessa chiave di EspressoPop-0.3.1-prova.apk,
+        // cosi' ogni nuovo APK si installa come aggiornamento senza perdere i progressi.
+        applicationId 'com.espressopop.game.prova'
         minSdk 24
         targetSdk 34
-        versionCode 2
-        versionName '0.2'
+        versionCode 5
+        versionName '0.3.2'
     }
-    buildTypes { release { minifyEnabled false } }
+    signingConfigs {
+        prova {
+            // Chiave di PROVA (non e' la chiave per il Play Store).
+            storeFile rootProject.file('keystore/espresso-pop-debug.keystore')
+            storePassword 'android'
+            keyAlias 'espresso-pop-debug'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.prova }
+        release { minifyEnabled false; signingConfig signingConfigs.prova }
+    }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
 }

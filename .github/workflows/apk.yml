@@ -28,5 +28,5 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk EspressoPop.apk
-          TAG="v0.2-build${{ github.run_number }}"
-          gh release create "$TAG" EspressoPop.apk --title "Espresso Pop 0.2 (build ${{ github.run_number }})" --notes "APK di prova da installare sul telefono Android." --latest
+          TAG="v0.3.2-build${{ github.run_number }}"
+          gh release create "$TAG" EspressoPop.apk --title "Espresso Pop 0.3.2 (build ${{ github.run_number }})" --notes "APK di prova da installare sul telefono Android." --latest
