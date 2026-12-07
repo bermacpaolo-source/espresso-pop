@@ -1145,7 +1145,7 @@ function draw(dt,now){
   ctx.beginPath(); ctx.moveTo(6,limY); ctx.lineTo(W-6,limY); ctx.stroke(); ctx.setLineDash([]);
   // soffitto (0.6): quando il tabellone scende, una mensola lo tiene appeso
   if(OY>2){ const cy=TOP+OY;
-    if(art["soffitto.png"]){ const im=art["soffitto.png"], h=W*im.height/im.width; ctx.drawImage(im,0,cy-h*.78,W,h); }
+    if(art["soffitto.png"]){ const im=art["soffitto.png"], h=W*im.height/im.width; ctx.drawImage(im,0,cy-h*.92,W,h); }
     else { const sg=ctx.createLinearGradient(0,0,0,cy); sg.addColorStop(0,"rgba(30,14,8,.82)"); sg.addColorStop(1,"rgba(30,14,8,.55)"); ctx.fillStyle=sg; ctx.fillRect(0,0,W,cy);
       ctx.fillStyle="rgba(240,201,142,.55)"; ctx.fillRect(0,cy-3,W,3); ctx.fillStyle="rgba(0,0,0,.35)"; ctx.fillRect(0,cy,W,4); } }
   // griglia
