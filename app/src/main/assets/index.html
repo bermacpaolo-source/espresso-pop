@@ -182,7 +182,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
 .party p{position:relative;font-family:var(--f-display);font-size:22px;color:var(--gold);margin:8px 0 0;animation:bigword .6s .25s both}
 .party .stars{position:relative;margin-top:10px}
 .party .stars span{font-size:64px}
-.party img.nonna{position:relative;height:min(42vh,340px);width:auto;margin-top:6px;animation:nonnaIn .8s .15s cubic-bezier(.2,1.5,.4,1) both, nonnaDance 1.1s 1s ease-in-out infinite;transform-origin:50% 100%}
+.party img.barista{position:relative;height:min(42vh,340px);width:auto;margin-top:6px;animation:nonnaIn .8s .15s cubic-bezier(.2,1.5,.4,1) both, nonnaDance 1.1s 1s ease-in-out infinite;transform-origin:50% 100%}
 @keyframes bigword{from{transform:scale(.2) rotate(-8deg);opacity:0}}
 @keyframes nonnaIn{from{transform:translateY(70vh)}}
 @keyframes nonnaDance{25%{transform:rotate(-4deg) translateY(-6px)}75%{transform:rotate(4deg) translateY(-6px)}}
@@ -219,7 +219,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
     <p class="tag">Mira, abbina tre bolle dello stesso gusto e libera i chicchi d'oro.</p>
     <button class="btn" id="playBtn">Gioca</button>
     <div class="homeRow">
-      <button class="btn ghost big2" id="barBtn">Il Bar della Nonna</button>
+      <button class="btn ghost big2" id="barBtn">Il Bar di Sofia</button>
       <button class="btn ghost big2" id="wheelBtn">Moka della fortuna<span class="badge" id="wheelBadge" hidden>!</span></button>
     </div>
     <div class="homeRow">
@@ -228,7 +228,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
       <button class="btn ghost sm" id="vibraBtn" aria-pressed="true">Vibrazione: sì</button>
       <button class="btn ghost sm" id="unlockBtn">Sblocca tutti (prova)</button>
     </div>
-    <p class="small">Versione di prova 0.6.1 · 80 livelli in 8 mondi</p>
+    <p class="small">Versione di prova 0.6.2 · 80 livelli in 8 mondi</p>
     <span class="pill coins" id="homeCoins"><span class="coin"></span><span class="cval">0</span></span>
   </section>
 
@@ -316,7 +316,7 @@ const HAND = [
   {name:"Corretto", rows:["eeaabbcce","eaabbcce","ddGeeaaGd","ddeeaacc","bbccGddee","bccddeea","aGbbccdGe","aabbccdd"]},
 ];
 const NAMES = [
-  "Primo sorso","Doppio","Macchiato","Ristretto","Corretto","Lungo","Al vetro","Decaffeinato","Marocchino","Caffè d'orzo",
+  "Primo sorso","Doppio","Macchiato","Ristretto","Corretto","Lungo","Al vetro","Decaffeinato","Macchiatone","Caffè d'orzo",
   "Chicchi verdi","Tostatura chiara","Cannella","Fumo e fiamma","Tamburo","Crepitio","Medio tostato","Sacchi di juta","Tostatura scura","Il gran tostatore",
   "Alba sui monti","Ciliegie rosse","Terrazze","Pioggia tropicale","Fiori di caffè","Raccolta a mano","Sentiero","Essiccazione","Collina alta","Il grande raccolto",
   "Lampioni","Mezzanotte","Luna di crema","Vicoli","Serenata","Insonnia","Ultimo tram","Stelle cadenti","Alba vicina","Il barista leggendario",
@@ -500,20 +500,20 @@ const PAD=7;
 // PNG originali condivisi dalla versione desktop e dal pacchetto Android.
 const ART_ROOT="grafica/";
 const ART_SPRITES={0:"bolla-caramello.png",1:"bolla-panna.png",2:"bolla-pistacchio.png",3:"bolla-frutti-di-bosco.png",4:"bolla-mirtillo.png",5:"bolla-menta.png",8:"zolletta.png",9:"chicco-oro.png",moka:"powerup-moka.png",capp:"powerup-cappuccino.png",grind:"powerup-macinino.png"};
-// Il Bar della Nonna: pezzi da comprare con le stelle. x,y,w in % della scena (2:3). Immagini bar-<id>.png (ChatGPT).
+// Il Bar di Sofia: pezzi da comprare con le stelle. x,y,w in % della scena (2:3). Immagini bar-<id>.png (ChatGPT).
 const BAR_ITEMS=[
   {id:"insegna",name:"L'insegna",cost:3,x:24,y:1,w:52,z:2,say:"Ecco l'insegna! Adesso la gente sa che il bar è riaperto."},
   {id:"bancone",name:"Il bancone",cost:5,x:4,y:47,w:92,z:6,say:"Il vecchio bancone di legno, lucidato come una volta."},
   {id:"macchina",name:"La macchina dell'espresso",cost:6,x:35,y:34.5,w:30,z:7,say:"La mia macchina! Sentila come fischia."},
   {id:"macinino",name:"Il macinino",cost:8,x:67,y:35,w:11,z:7,say:"Chicchi macinati al momento: il segreto di un buon caffè."},
-  {id:"mensola",name:"La mensola delle tazzine",cost:9,x:1,y:33,w:32,z:3,say:"Le tazzine della mia collezione, una per ogni città."},
-  {id:"lavagna",name:"La lavagna del menù",cost:10,x:80,y:22,w:18,z:3,say:"Oggi: espresso, marocchino e la torta della casa."},
+  {id:"mensola",name:"La mensola delle tazzine",cost:9,x:1,y:33,w:32,z:3,say:"Le tazzine della collezione della nonna, una per ogni città."},
+  {id:"lavagna",name:"La lavagna del menù",cost:10,x:80,y:22,w:18,z:3,say:"Oggi: espresso, macchiatone e la torta della casa."},
   {id:"lampade",name:"Le lampade",cost:11,x:17,y:9,w:66,z:4,say:"Che luce calda! Sembra subito casa."},
   {id:"vetrina",name:"La vetrina dei dolci",cost:12,x:62,y:58,w:30,z:8,say:"Cornetti, cannoli e biscotti. Assaggiane uno!"},
   {id:"tavolino",name:"I tavolini",cost:13,x:14,y:74,w:46,z:9,say:"Così i clienti possono sedersi e chiacchierare."},
   {id:"sedie",name:"Le sedie",cost:14,x:50,y:77,w:46,z:10,say:"Sedie di ferro, come quelle di una volta."},
   {id:"piante",name:"Le piante",cost:15,x:88,y:57,w:12,z:9,say:"Un po' di verde fa sempre bene."},
-  {id:"quadri",name:"I quadri",cost:16,x:1,y:19,w:27,z:3,say:"Le foto del bar quando ero giovane. Che ricordi!"},
+  {id:"quadri",name:"I quadri",cost:16,x:1,y:19,w:27,z:3,say:"Le foto del bar ai tempi della nonna. Che ricordi!"},
   {id:"jukebox",name:"Il jukebox",cost:17,x:1,y:55,w:15,z:8,say:"Mettiamo un po' di musica!"},
   {id:"gatto",name:"Il gatto del bar",cost:18,x:76,y:44,w:13,z:7,say:"Si chiama Moka. Dorme tutto il giorno sul bancone."},
   {id:"neon",name:"L'insegna al neon",cost:20,x:41,y:22,w:18,z:5,say:"Di sera si vede da tutta la piazza!"},
@@ -521,7 +521,7 @@ const BAR_ITEMS=[
 ];
 const ART_WORLDS=["sfondo-1-bancone.jpg","sfondo-2-torrefazione.jpg","sfondo-3-piantagione.jpg","sfondo-4-notte.jpg","sfondo-5-porto.jpg","sfondo-6-montagna.jpg","sfondo-7-viennese.jpg","sfondo-8-spazio.jpg"];
 const worldArt={}, art={}, artStatus={loaded:[],failed:[]};
-const artReady=Promise.all([...Object.values(ART_SPRITES),...ART_WORLDS,"tazzina-lanciatore.png","logo.png","icona.png","mano.png","gettone.png","bar-sfondo.jpg","nonna.png","nonna-festa.png","soffitto.png",...BAR_ITEMS.map(b=>"bar-"+b.id+".png")].map(file=>new Promise(resolve=>{
+const artReady=Promise.all([...Object.values(ART_SPRITES),...ART_WORLDS,"tazzina-lanciatore.png","logo.png","icona.png","mano.png","gettone.png","bar-sfondo.jpg","barista.png","barista-festa.png","soffitto.png",...BAR_ITEMS.map(b=>"bar-"+b.id+".png")].map(file=>new Promise(resolve=>{
   const image=new Image();
   image.onload=()=>{ art[file]=image; artStatus.loaded.push(file); resolve(); };
   image.onerror=()=>{ artStatus.failed.push(file); resolve(); };
@@ -985,15 +985,15 @@ function skipBonus(){
   score+=(bonusQ+rockets.length)*50; shots-=bonusQ; bonusQ=0; rockets=[]; finish(true);
 }
 const MORE_COST=40;
-// 0.6: festa di fine livello con la nonna Lina, scritte grandi e coriandoli
+// 0.6: festa di fine livello con la barista Sofia, scritte grandi e coriandoli
 const PARTY_WORDS=[["Ben fatto!","Bravo!"],["Che crema!","Squisito!"],["Divino!","Da barista!","Espresso perfetto!"]];
 let partyRaf=0, partyDone=null;
 function showParty(stars,then){
   const ws=PARTY_WORDS[stars-1], word=ws[Math.floor(Math.random()*ws.length)];
-  const nimg = art["nonna-festa.png"]?"nonna-festa.png": art["nonna.png"]?"nonna.png":null;
+  const nimg = art["barista-festa.png"]?"barista-festa.png": art["barista.png"]?"barista.png":null;
   $("partyBody").innerHTML=`<h2>${word}</h2><p>Livello ${lvIndex+1} completato!</p>
     <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}">★</span>`).join("")}</div>
-    ${nimg?`<img class="nonna" src="${ART_ROOT}${nimg}" alt="Nonna Lina festeggia">`:""}`;
+    ${nimg?`<img class="barista" src="${ART_ROOT}${nimg}" alt="Sofia festeggia">`:""}`;
   const pv=$("party"); pv.hidden=false; sfx.party(); buzz([40,50,40,50,80]);
   const fx=$("partyFx"), g=fx.getContext("2d"), d=Math.min(2,window.devicePixelRatio||1);
   const bw=fx.clientWidth||innerWidth, bh=fx.clientHeight||innerHeight; fx.width=bw*d; fx.height=bh*d;
@@ -1035,7 +1035,7 @@ function finish(won){
     const canMore = shots<=0 && goldLeft>0 && !L.moreUsed;
     card.innerHTML=`<h2>Quasi!</h2><p>${L.reason} Mancano ${goldLeft} chicchi d'oro.</p>
       ${canMore?`<button class="btn" data-act="more" ${save.gettoni>=MORE_COST?"":"disabled"}>+5 tiri · ${MORE_COST} gettoni</button><p class="small">Hai ${save.gettoni} gettoni</p>`:""}
-      ${(save.fails[lvIndex]||0)===2?`<p class="small">Se perdi ancora, la nonna ti dà una mano.</p>`:""}
+      ${(save.fails[lvIndex]||0)===2?`<p class="small">Se perdi ancora, Sofia ti dà una mano.</p>`:""}
       <div class="row"><button class="btn" data-act="retry">Riprova</button><button class="btn ghost" data-act="map">Mappa</button></div>`;
   }
   updateHud(); $("veil").hidden=false;
@@ -1283,7 +1283,7 @@ function showMap(){
       btn.setAttribute("aria-label",`Livello ${i+1}, ${LEVELS[i].name}${un?"":", bloccato"}`);
       if(un) btn.addEventListener("click",()=>{ ensureAudio(); startLevel(i); });
       el.appendChild(btn);
-      if(i===current && art["nonna.png"]){ const x=nodeX(k,w); const im=document.createElement("img"); im.className="here"; im.src=ART_ROOT+"nonna.png"; im.alt="";
+      if(i===current && art["barista.png"]){ const x=nodeX(k,w); const im=document.createElement("img"); im.className="here"; im.src=ART_ROOT+"barista.png"; im.alt="";
         im.style.left=(x<50?x+17:x-17)+"%"; im.style.top=(nodeY(k)+34)+"px"; el.appendChild(im); }
     }
     box.appendChild(el);
@@ -1322,7 +1322,7 @@ function beginLevel(i){
 }
 function applyHelp(i){
   const msg=[];
-  if((save.fails[i]||0)>=3){ shots+=3; charge=Math.max(charge,CHARGE_MAX); msg.push("Aiuto della nonna: +3 tiri"); }
+  if((save.fails[i]||0)>=3){ shots+=3; charge=Math.max(charge,CHARGE_MAX); msg.push("Aiuto di Sofia: +3 tiri"); }
   if(save.streak>=3){ charge=Math.max(charge,CHARGE_MAX); msg.push(`Serie di ${save.streak} vittorie: power-up pronto!`); }
   else if(save.streak===2){ charge=Math.max(charge,CHARGE_MAX/2); msg.push("Serie di 2 vittorie: power-up a metà"); }
   if(save.streak>=5){ shots+=2; msg.push("e 2 tiri in più"); }
@@ -1393,22 +1393,22 @@ function paintEvt(){
     ${save.evt.claimed?"<span>Fatto ✓</span>":g>=EVT_GOAL?`<button class="btn" id="evtClaim">Ritira</button>`:""}</div>`;
   const b=$("evtClaim"); if(b) b.addEventListener("click",()=>{ save.evt.claimed=true; save.gettoni+=EVT_PRIZE; persist(); sfx.win(); buzz([30,40,60]); paintEvt(); paintCoins(); });
 }
-// Il Bar della Nonna
+// Il Bar di Sofia
 function starsTotal(){ let t=0; for(let i=0;i<LEVELS.length;i++) t+=save.stars[i]||0; return t; }
 function starsSpent(){ return BAR_ITEMS.filter(b=>save.bar.includes(b.id)).reduce((a,b)=>a+b.cost,0); }
 function showBar(newId){
   show("bar"); const avail=starsTotal()-starsSpent(); $("barStars").textContent=avail;
   const sc=$("scene"); const got=BAR_ITEMS.filter(b=>save.bar.includes(b.id));
-  let h = art["bar-sfondo.jpg"] ? `<img class="bg" src="${ART_ROOT}bar-sfondo.jpg" alt="">` : `<div class="empty">${got.length?`Hai già sistemato: ${got.map(b=>b.name.toLowerCase()).join(", ")}.<br>(Le immagini del bar arrivano presto.)`:"Il vecchio bar della nonna aspetta di tornare a vivere.<br>Usa le stelle dei livelli per rimetterlo a nuovo!"}</div>`;
+  let h = art["bar-sfondo.jpg"] ? `<img class="bg" src="${ART_ROOT}bar-sfondo.jpg" alt="">` : `<div class="empty">${got.length?`Hai già sistemato: ${got.map(b=>b.name.toLowerCase()).join(", ")}.<br>(Le immagini del bar arrivano presto.)`:"Il vecchio bar della nonna di Sofia aspetta di tornare a vivere.<br>Usa le stelle dei livelli per rimetterlo a nuovo!"}</div>`;
   for(const b of [...got].sort((a,b)=>a.z-b.z)) if(art["bar-"+b.id+".png"]) h+=`<img class="${b.id===newId?"new":""}" src="${ART_ROOT}bar-${b.id}.png" alt="${b.name}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%">`;
   const last = newId ? BAR_ITEMS.find(b=>b.id===newId) : null;
-  const say = last ? last.say : got.length===BAR_ITEMS.length ? "Il bar è tornato più bello di prima. Grazie, barista!" : got.length ? "Che bello vedere il bar che rinasce!" : "Ciao! Io sono la nonna Lina. Mi aiuti a sistemare il mio vecchio bar?";
-  if(art["nonna.png"]) h+=`<img src="${ART_ROOT}nonna.png" alt="Nonna Lina" style="left:-2%;bottom:0;width:34%;z-index:20">`;
+  const say = last ? last.say : got.length===BAR_ITEMS.length ? "Il bar è tornato più bello di prima. Grazie, barista!" : got.length ? "Che bello vedere il bar che rinasce!" : "Ciao! Io sono Sofia. Ho ereditato il vecchio bar di mia nonna: mi aiuti a rimetterlo a nuovo?";
+  if(art["barista.png"]) h+=`<img src="${ART_ROOT}barista.png" alt="Sofia" style="left:-2%;bottom:0;width:34%;z-index:20">`;
   h+=`<div class="say">${say}</div>`;
   sc.innerHTML=h;
   const next=BAR_ITEMS.find(b=>!save.bar.includes(b.id));
   $("nextItem").innerHTML = next ? `<div><b>${next.name}</b><span class="small">Costa ★ ${next.cost} · hai ★ ${avail}</span></div><button class="btn" id="buyBtn" ${avail>=next.cost?"":"disabled"}>Sistema!</button>`
-    : `<div><b>Bar completato!</b><span class="small">Hai sistemato tutto il bar della nonna.</span></div>`;
+    : `<div><b>Bar completato!</b><span class="small">Hai sistemato tutto il bar di Sofia.</span></div>`;
   const bb=$("buyBtn"); if(bb) bb.addEventListener("click",()=>{ save.bar.push(next.id); persist(); sfx.win(); buzz([30,40,60]); showBar(next.id); });
   $("items").innerHTML=BAR_ITEMS.map(b=>`<div class="${save.bar.includes(b.id)?"got":""}">${save.bar.includes(b.id)?"✓ ":""}${b.name}<br>★ ${b.cost}</div>`).join("");
 }
