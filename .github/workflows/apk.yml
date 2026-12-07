@@ -17,6 +17,19 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.7'
+      - name: Musica CC0 da OpenGameArt (se manca)
+        run: |
+          if [ ! -f app/src/main/assets/musica/musica-gioco.mp3 ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg unzip >/dev/null
+            mkdir -p tmpm app/src/main/assets/musica && cd tmpm
+            curl -fsSL -A "Mozilla/5.0" -o shop.zip "https://opengameart.org/sites/default/files/shop_theme.zip"
+            curl -fsSL -A "Mozilla/5.0" -o mocha.mp3 "https://opengameart.org/sites/default/files/mocha_frapp_2.mp3"
+            unzip -o -q shop.zip; find . -type f
+            SHOP=$(find . -iname '*.mp3' ! -name 'mocha.mp3' | head -1); [ -z "$SHOP" ] && SHOP=$(find . -iname '*.ogg' | head -1)
+            ffmpeg -v error -y -i "$SHOP" -af loudnorm=I=-18:TP=-1.5 -ac 2 -ar 44100 -b:a 128k ../app/src/main/assets/musica/musica-menu.mp3
+            ffmpeg -v error -y -i mocha.mp3 -af loudnorm=I=-18:TP=-1.5 -ac 2 -ar 44100 -b:a 128k ../app/src/main/assets/musica/musica-gioco.mp3
+            cd .. && rm -rf tmpm && ls -la app/src/main/assets/musica
+          fi
       - name: Costruisci APK
         run: gradle :app:assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
