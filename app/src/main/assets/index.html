@@ -190,7 +190,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
 .pre .goal{display:flex;align-items:center;gap:12px;background:rgba(0,0,0,.25);border-radius:18px;padding:10px 16px;box-shadow:inset 0 0 0 1px var(--line);font-weight:800;text-align:left}
 .pre .goal img,.pre .goal .gdot{width:44px;height:44px;flex:none;filter:drop-shadow(0 0 8px rgba(255,204,77,.7))}
 .pre .goal b{font-family:var(--f-display);font-size:20px;display:block;color:var(--milk)}
-.boosts{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%}
+.boosts{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;width:100%}
 .boost{border-radius:18px;padding:10px 6px;background:rgba(0,0,0,.22);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:900;font-size:13px;color:var(--milk)}
 .boost img{width:38px;height:38px;object-fit:contain}
 .boost .cost{display:flex;align-items:center;gap:4px;font-size:12px;color:var(--crema)}.boost .cost .coin{width:14px;height:14px}
@@ -228,7 +228,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
       <button class="btn ghost sm" id="vibraBtn" aria-pressed="true">Vibrazione: sì</button>
       <button class="btn ghost sm" id="unlockBtn">Sblocca tutti (prova)</button>
     </div>
-    <p class="small">Versione di prova 0.6.2 · 80 livelli in 8 mondi</p>
+    <p class="small">Versione di prova 0.6.3 · 80 livelli in 8 mondi</p>
     <span class="pill coins" id="homeCoins"><span class="coin"></span><span class="cval">0</span></span>
   </section>
 
@@ -268,6 +268,7 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
             <svg width="26" height="24" viewBox="0 0 40 34" aria-hidden="true"><path d="M4 8h28l-3 20a5 5 0 0 1-5 4H12a5 5 0 0 1-5-4z" fill="#fff7ea"/><path d="M32 12c7 0 7 10 0 10" fill="none" stroke="#fff7ea" stroke-width="3"/><ellipse cx="18" cy="8" rx="14" ry="4" fill="#c58a52"/><path d="M18 11c-3-3-6 0-3 2l3 2 3-2c3-2 0-5-3-2z" fill="#fff7ea"/></svg>Cappuccino</button>
           <button class="pb" id="pb-grind" data-p="grind" aria-label="Macinino: trita tutto in linea retta">
             <svg width="24" height="28" viewBox="0 0 34 40" aria-hidden="true"><rect x="7" y="16" width="20" height="22" rx="3" fill="#8a5a33"/><rect x="7" y="16" width="20" height="5" fill="#6a4122"/><path d="M10 16l3-8h8l3 8z" fill="#b8c0c8"/><path d="M17 8V3h9" fill="none" stroke="#5c6670" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="3" r="3" fill="#c0392b"/><circle cx="17" cy="30" r="2.5" fill="#f0c98e"/></svg>Macinino</button>
+          <button class="pb" id="pb-rainbow" aria-label="Bolla arcobaleno: si unisce a tutti i colori che tocca"><img src="grafica/bolla-arcobaleno.png" alt=""><span id="rbLabel">Arcobaleno</span></button>
         </div>
       </div>
     </div>
@@ -499,7 +500,7 @@ let DPR=1, sprites={}, bgCanvas=null, bgWorld=-1;
 const PAD=7;
 // PNG originali condivisi dalla versione desktop e dal pacchetto Android.
 const ART_ROOT="grafica/";
-const ART_SPRITES={0:"bolla-caramello.png",1:"bolla-panna.png",2:"bolla-pistacchio.png",3:"bolla-frutti-di-bosco.png",4:"bolla-mirtillo.png",5:"bolla-menta.png",8:"zolletta.png",9:"chicco-oro.png",moka:"powerup-moka.png",capp:"powerup-cappuccino.png",grind:"powerup-macinino.png"};
+const ART_SPRITES={rainbow:"bolla-arcobaleno.png",0:"bolla-caramello.png",1:"bolla-panna.png",2:"bolla-pistacchio.png",3:"bolla-frutti-di-bosco.png",4:"bolla-mirtillo.png",5:"bolla-menta.png",8:"zolletta.png",9:"chicco-oro.png",moka:"powerup-moka.png",capp:"powerup-cappuccino.png",grind:"powerup-macinino.png"};
 // Il Bar di Sofia: pezzi da comprare con le stelle. x,y,w in % della scena (2:3). Immagini bar-<id>.png (ChatGPT).
 const BAR_ITEMS=[
   {id:"insegna",name:"L'insegna",cost:3,x:24,y:1,w:52,z:2,say:"Ecco l'insegna! Adesso la gente sa che il bar è riaperto."},
@@ -615,6 +616,7 @@ function buildSprites(){
   sprites.capp=sprite(g=>{ glossyBall(g,"#fff4e2","#ffffff","#b89068");
     g.beginPath(); g.arc(0,1,11,0,Math.PI*2); g.fillStyle="#c58a52"; g.fill();
     g.beginPath(); g.moveTo(0,8); g.bezierCurveTo(-10,1,-5,-8,0,-3); g.bezierCurveTo(5,-8,10,1,0,8); g.fillStyle="#fff7ea"; g.fill(); gloss(g); });
+  sprites.rainbow=sprite(g=>{ const cols=["#e8923a","#fff1dc","#93c94f","#e2457a","#3a6fe0","#4fd1c5"]; cols.forEach((c,i)=>{ g.beginPath(); g.moveTo(0,0); g.arc(0,0,R-1,i/6*Math.PI*2,(i+1)/6*Math.PI*2); g.closePath(); g.fillStyle=c; g.fill(); }); gloss(g); });
   sprites.grind=sprite(g=>{ glossyBall(g,"#c98a4e","#ffe0b0","#5e3416"); drawGrindIcon(g); gloss(g); });
   for(const [key,file] of Object.entries(ART_SPRITES)){
     if(art[file]) sprites[key]=sprite(g=>g.drawImage(art[file],-R-3,-R-3,2*R+6,2*R+6));
@@ -716,7 +718,7 @@ let grid, L, lvIndex, shots, goldTotal, goldLeft, score, cur, nxt, proj, state, 
 // combinazioni di due power-up (serve la carica doppia)
 const COMBOS={"grind+moka":{key:"mg",name:"Tritamoka",power:"grind"},"capp+moka":{key:"mc",name:"Super cappuccino",power:"capp"},"capp+grind":{key:"cg",name:"Macinato fine",power:"grind"}};
 const comboOf=(a,b)=>COMBOS[[a,b].sort().join("+")];
-let starsLit=0, winCoins=0, shotMult=1, rockets=[], winStars=0, winShots=0, bonusEnd=0, userTouched=false, handAim=null, combo=0, bonusQ=0, bonusT=0, bonusRows=0, handT=0, pops=[], falls=[], parts=[], floats=[], rings=[], wobble=new Map(), shake=0, flash=0, tipText=null, tipT=0, banner=0, endTimer=0, steamT=0, ceilingWarn=0;
+let rainbows=0, rbArmed=false, rbAsk=0, starsLit=0, winCoins=0, shotMult=1, rockets=[], winStars=0, winShots=0, bonusEnd=0, userTouched=false, handAim=null, combo=0, bonusQ=0, bonusT=0, bonusRows=0, handT=0, pops=[], falls=[], parts=[], floats=[], rings=[], wobble=new Map(), shake=0, flash=0, tipText=null, tipT=0, banner=0, endTimer=0, steamT=0, ceilingWarn=0;
 const CHARGE_MAX=16;
 // 0.6: stelle in base ai punti finali (bonus compreso). Soglie tarate con un giocatore automatico:
 // 2 stelle = punteggio medio del giocatore automatico, 3 stelle = tra i suoi migliori risultati, piu' il 12 per cento.
@@ -735,7 +737,7 @@ function loadLevel(i){
   goldLeft=goldTotal; shots=L.shots; score=0; armed=null; armed2=null; shotsSinceDrop=0;
   charge = (i===0) ? CHARGE_MAX-5 : (i===PUNLOCK.capp||i===PUNLOCK.grind) ? CHARGE_MAX : 0;
   pops=[];falls=[];parts=[];floats=[];rings=[];wobble=new Map(); proj=null; combo=0; bonusQ=0; handT=0; rockets=[]; userTouched=false; handAim=null; shotMult=1; state="aim"; aim=-Math.PI/2; endTimer=0; banner=1.6; flash=0;
-  aimOY(); OY=OYt; starsLit=0;
+  aimOY(); OY=OYt; starsLit=0; rainbows=0; rbArmed=false; rbAsk=0;
   cur=pickColor(); nxt=pickColor();
   tipText = i===0 ? ["Trascina per mirare, lascia per tirare","Tre bolle uguali scoppiano"] :
             i===1 ? ["Tocca la tazzina o il piattino","per scambiare le bolle"] :
@@ -754,13 +756,18 @@ function paintStarbar(){
   let lit=0; T.forEach((v,k)=>{ const el=$("sb"+(k+1)); el.style.left=Math.min(96,v/max*100)+"%"; const on=score>=v; if(on) lit=k+1; el.classList.toggle("on",on); });
   if(lit>starsLit && state!=="over"){ if(score>0) sfx.star(lit-1); starsLit=lit; }
 }
+const RB_COST=30;
+function paintRainbow(){ const b=$("pb-rainbow"); if(!b) return;
+  $("rbLabel").textContent = rainbows>0 ? `Arcobaleno ×${rainbows}` : rbAsk>performance.now() ? "Tocca per comprare" : `Arcobaleno · ${RB_COST}`;
+  b.classList.toggle("ready", rainbows>0 && !rbArmed); b.classList.toggle("armed", rbArmed);
+  b.disabled = rainbows<=0 && (save.gettoni||0)<RB_COST; }
 function updateHud(){
   const gl=$("goldLeft"); if(gl.textContent!==String(goldLeft)){ gl.textContent=goldLeft; const gb=gl.parentElement; gb.classList.remove("hit"); void gb.offsetWidth; gb.classList.add("hit"); }
   gl.parentElement.classList.toggle("done",goldLeft<=0);
   $("shotsLeft").textContent=shots; $("score").textContent=score;
   $("shotsPill").classList.toggle("low", shots<=5 && state!=="over" && state!=="bonus");
   $("lvGoal").hidden=!L.descent; if(L.descent) $("lvGoal").textContent=`Il soffitto scende tra ${Math.max(0,L.descent-shotsSinceDrop)} tiri`;
-  paintStarbar();
+  paintStarbar(); paintRainbow();
   const full=charge>=CHARGE_MAX, dbl=charge>=2*CHARGE_MAX; $("meterFill").style.width=(Math.min(1,charge/(2*CHARGE_MAX))*100)+"%";
   $("meterFill").parentElement.classList.toggle("dbl",dbl);
   for(const p of ["moka","capp","grind"]){
@@ -777,7 +784,8 @@ function fire(){
   tipText=null; userTouched=true; shotMult=Math.min(5,combo+1);
   const cmb = armed&&armed2 ? comboOf(armed,armed2) : null;
   proj={x:SHOOT.x,y:SHOOT.y-6,vx:Math.cos(aim)*SPEED,vy:Math.sin(aim)*SPEED,type:cur,power:cmb?cmb.power:armed,combo:cmb?cmb.key:null,trail:[]};
-  if(armed){ charge=Math.max(0,charge-CHARGE_MAX*(cmb?2:1)); armed=null; armed2=null; if(cmb){ floats.push({x:W/2,y:DEAD_Y-118,txt:cmb.name+"!",t:0,big:true,combo:true}); buzz([20,30,20]); } } else { cur=nxt; nxt=pickColor(); }
+  if(rbArmed){ proj.power="rainbow"; rbArmed=false; rainbows--; floats.push({x:W/2,y:DEAD_Y-118,txt:"Arcobaleno!",t:0,big:true,combo:true}); buzz([15,25,15]); }
+  else if(armed){ charge=Math.max(0,charge-CHARGE_MAX*(cmb?2:1)); armed=null; armed2=null; if(cmb){ floats.push({x:W/2,y:DEAD_Y-118,txt:cmb.name+"!",t:0,big:true,combo:true}); buzz([20,30,20]); } } else { cur=nxt; nxt=pickColor(); }
   shots--; shotsSinceDrop++; state="flying"; sfx.shoot(); updateHud();
 }
 function collides(x,y,g=grid){
@@ -845,6 +853,7 @@ function land(){
   if(p.power==="moka"){ explode(p.x,p.y); return; }
   const cell=snap(p.x,p.y);
   if(!cell){ afterShot(0); return; }
+  if(p.power==="rainbow"){ rainbowLand(cell[0],cell[1]); return; }
   const [r,c]=cell;
   let type=p.type;
   if(p.power==="capp"){
@@ -872,6 +881,25 @@ function land(){
   } else sfx.stick();
   const dropped=dropFloating();
   afterShot(gained+dropped);
+}
+// 0.6.3: la bolla arcobaleno si unisce a tutti i colori che tocca e fa scoppiare ogni gruppo da 3 in su
+function rainbowLand(r,c){
+  const seen=new Set(), groups=[]; let bestV=-1,bestN=0;
+  for(const [a,b] of neighbors(r,c)){ const v=grid[a][b]; if(v<0||v>=SUGAR||seen.has(v)) continue; seen.add(v);
+    grid[r][c]=v; const g=groupOf(r,c,v); grid[r][c]=-1; if(g.length>=3) groups.push(g); if(g.length>bestN){bestN=g.length;bestV=v;} }
+  const x0=cellX(r,c), y0=cellY(r);
+  rings.push({x:x0,y:y0,t:0,max:R*3.2,col:"255,240,200"});
+  for(let i=0;i<30;i++){const a=Math.random()*7,sp=80+Math.random()*220; parts.push({x:x0,y:y0,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:.8,col:["#e8923a","#93c94f","#e2457a","#3a6fe0","#4fd1c5","#fff1dc"][i%6],r:2+Math.random()*3,star:true});}
+  if(!groups.length){ grid[r][c]= bestV>=0?bestV:pickColor(); sfx.stick(); const dropped=dropFloating(); afterShot(dropped); return; }
+  const cells=new Map(); groups.forEach(g=>g.forEach(([a,b])=>{ if(!(a===r&&b===c)) cells.set(a+","+b,[a,b]); }));
+  let gained=0; const goldsTouched=new Set(); let k=0;
+  cells.forEach(([a,b])=>{ popCell(a,b,k++*0.025); gained++; for(const [x,y] of neighbors(a,b)) if(grid[x][y]===GOLD) goldsTouched.add(x+","+y); });
+  for(const [x,y] of neighbors(r,c)) if(grid[x][y]===GOLD) goldsTouched.add(x+","+y);
+  goldsTouched.forEach(key=>{const [a,b]=key.split(",").map(Number); collectGold(a,b);});
+  score+=10*shotMult; sfx.pop(gained); flash=.3; shake=Math.max(shake,6); buzz([25,30,40]);
+  floats.push({x:x0,y:y0,txt:`+${(gained+1)*10*shotMult}`,t:0,pts:true});
+  if(groups.length>=2) floats.push({x:W/2,y:y0+16,txt:`${groups.length} colori insieme!`,t:0,big:true});
+  const dropped=dropFloating(); afterShot(gained+dropped);
 }
 function explode(x,y){
   let n=0;
@@ -1055,7 +1083,7 @@ function setAimFrom(px,py){
 }
 function toLogical(e){ const b=cv.getBoundingClientRect(); return [(e.clientX-b.left)*W/b.width,(e.clientY-b.top)*H/b.height]; }
 let aiming=false;
-function swap(){ if(armed) return; [cur,nxt]=[nxt,cur]; tone(420,.06,"triangle",.06,1.4); swapAnim=.25; }
+function swap(){ if(armed||rbArmed) return; [cur,nxt]=[nxt,cur]; tone(420,.06,"triangle",.06,1.4); swapAnim=.25; }
 let swapAnim=0;
 cv.addEventListener("pointerdown",e=>{
   ensureAudio(); if(state==="bonus"){ skipBonus(); return; } if(state!=="aim") return;
@@ -1074,8 +1102,16 @@ window.addEventListener("keydown",e=>{
   else if(e.key===" "||e.key==="ArrowUp"){ensureAudio();fire();e.preventDefault();}
   else if(e.key==="s"){swap();}
 });
-document.querySelectorAll(".pb").forEach(b=>b.addEventListener("click",()=>{
-  ensureAudio(); if(state!=="aim") return; const p=b.dataset.p;
+$("pb-rainbow").addEventListener("click",()=>{
+  ensureAudio(); if(state!=="aim") return;
+  if(rainbows>0){ rbArmed=!rbArmed; if(rbArmed){ armed=null; armed2=null; tone(520,.25,"triangle",.06,2); } updateHud(); return; }
+  if((save.gettoni||0)<RB_COST) return;
+  if(rbAsk>performance.now()){ save.gettoni-=RB_COST; persist(); paintCoins(); rainbows=1; rbArmed=true; rbAsk=0; armed=null; armed2=null; sfx.charge(); buzz(25); floats.push({x:W/2,y:DEAD_Y-70,txt:"Bolla arcobaleno pronta!",t:0}); }
+  else { rbAsk=performance.now()+3000; setTimeout(()=>paintRainbow(),3100); }
+  updateHud();
+});
+document.querySelectorAll(".pb[data-p]").forEach(b=>b.addEventListener("click",()=>{
+  ensureAudio(); if(state!=="aim") return; const p=b.dataset.p; rbArmed=false;
   if(armed===p||armed2===p){ armed=null; armed2=null; }
   else if(armed && !armed2 && charge>=2*CHARGE_MAX && unlocked(p)){ armed2=p; tone(380,.25,"square",.05,2.2); buzz(20); floats.push({x:W/2,y:DEAD_Y-70,txt:comboOf(armed,p).name,t:0}); }
   else if(charge>=CHARGE_MAX && unlocked(p)){ armed=p; armed2=null; tone(300,.2,"square",.05,2); }
@@ -1165,7 +1201,7 @@ function draw(dt,now){
   }
   // mira
   if(state==="aim"){
-    const sim=simulate(aim); const col= armed?"255,231,191":"255,247,234";
+    const sim=simulate(aim); const col= (armed||rbArmed)?"255,231,191":"255,247,234";
     sim.pts.forEach(([x,y],i)=>{ const a=Math.max(.1,.85-i*.02); const s=3.2-i*.03; ctx.fillStyle=`rgba(${col},${a})`; ctx.beginPath(); ctx.arc(x,y,Math.max(1.4,s),0,Math.PI*2); ctx.fill(); });
     if(sim.cell && armed!=="grind"){ const [r,c]=sim.cell; ctx.beginPath(); ctx.arc(cellX(r,c),cellY(r),R-3,0,Math.PI*2); ctx.strokeStyle=`rgba(${col},.55)`; ctx.lineWidth=2; ctx.setLineDash([4,4]); ctx.stroke(); ctx.setLineDash([]); }
   }
@@ -1178,7 +1214,7 @@ function draw(dt,now){
   swapAnim=Math.max(0,swapAnim-dt);
   const sa=swapAnim>0?1+Math.sin(swapAnim/.25*Math.PI)*.18:1;
   drawSprite(nxt,NEXT.x,NEXT.y,.74*sa);
-  if(state==="aim"||state==="flying"){ const bob=Math.sin(t*3)*1.2; drawSprite(armed||cur,SHOOT.x,SHOOT.y-8+bob,sa); if(armed2) drawSprite(armed2,SHOOT.x+22,SHOOT.y-26+bob,.6*sa); }
+  if(state==="aim"||state==="flying"){ const bob=Math.sin(t*3)*1.2; drawSprite(rbArmed?"rainbow":(armed||cur),SHOOT.x,SHOOT.y-8+bob,sa); if(armed2) drawSprite(armed2,SHOOT.x+22,SHOOT.y-26+bob,.6*sa); }
   ctx.fillStyle="rgba(255,247,234,.6)"; ctx.font="800 10px Nunito, system-ui, sans-serif"; ctx.textAlign="center"; ctx.fillText("scambia",NEXT.x,NEXT.y+34);
   // proiettile
   if(proj){
@@ -1292,7 +1328,7 @@ function showMap(){
   const c=box.querySelector(".lv.cur")||box.querySelector(".wpath:last-child .lv"); if(c) setTimeout(()=>{ const m=$("map"), cr=c.getBoundingClientRect(), mr=m.getBoundingClientRect(); m.scrollTop+=cr.top-mr.top-mr.height/2+cr.height/2; },30);
 }
 // 0.6: prima del livello: obiettivo grande e scelta dei power-up da comprare con i gettoni
-const BOOSTS=[{id:"charge",name:"Power-up carico",img:"powerup-moka.png",cost:30},{id:"shots",name:"+3 tiri",img:"tazzina-lanciatore.png",cost:30}];
+const BOOSTS=[{id:"rainbow",name:"Bolla arcobaleno",img:"bolla-arcobaleno.png",cost:30},{id:"charge",name:"Power-up carico",img:"powerup-moka.png",cost:30},{id:"shots",name:"+3 tiri",img:"tazzina-lanciatore.png",cost:30}];
 let preSel=new Set(), preLevel=0;
 function startLevel(i){ preLevel=i; preSel=new Set(); paintPre(); $("veil").hidden=false; }
 function paintPre(){
@@ -1317,7 +1353,8 @@ function beginLevel(i){
   loadLevel(i); applyHelp(i);
   if(preSel.has("charge")) charge=Math.min(2*CHARGE_MAX,Math.max(charge,CHARGE_MAX));
   if(preSel.has("shots")) shots+=3;
-  if(preSel.size){ tipText=[[...preSel].map(id=>id==="charge"?"Power-up carico":"+3 tiri").join(" e ")+" pronti!", tipText&&tipText[0]||"Buona partita!"]; }
+  if(preSel.has("rainbow")) rainbows=1;
+  if(preSel.size){ tipText=["Aiuti pronti: "+[...preSel].map(id=>id==="charge"?"power-up carico":id==="rainbow"?"bolla arcobaleno":"+3 tiri").join(", "), tipText&&tipText[0]||"Buona partita!"]; }
   updateHud(); show("game"); fit();
 }
 function applyHelp(i){
