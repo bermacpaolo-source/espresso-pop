@@ -228,7 +228,8 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
       <button class="btn ghost sm" id="vibraBtn" aria-pressed="true">Vibrazione: sì</button>
       <button class="btn ghost sm" id="unlockBtn">Sblocca tutti (prova)</button>
     </div>
-    <p class="small">Versione di prova 0.6.4 · 80 livelli in 8 mondi</p>
+    <button class="btn ghost sm" id="langBtn"></button>
+    <p class="small" id="verLine"></p>
     <span class="pill coins" id="homeCoins"><span class="coin"></span><span class="cval">0</span></span>
   </section>
 
@@ -278,10 +279,29 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
 <div class="veil" id="veil" hidden><div class="card" id="card"></div></div>
 <div class="party" id="party" hidden><canvas id="partyFx"></canvas><div id="partyBody" style="position:relative;display:flex;flex-direction:column;align-items:center"></div></div>
 
+<script src="lingue/lingue.js"></script>
+<script src="lingue/en.js"></script>
 <script>
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
+/* ================== Lingue (0.7) ================== */
+// Testi scritti in italiano nel codice; T() li traduce col dizionario della lingua scelta (cartella lingue/).
+const LANG = EP_LANG.pick();
+const T = (s, v) => EP_LANG.t(LANG, s, v);
+document.documentElement.lang = LANG;
+const VERSION = "0.7";
+// testi fissi della pagina (bottoni, titoli, etichette): traduce quelli che hanno una voce nel dizionario
+function translateDom(root){
+  if(LANG==="it") return;
+  const w=document.createTreeWalker(root, NodeFilter.SHOW_TEXT); let n;
+  while((n=w.nextNode())){ const t=n.nodeValue.trim(); if(t){ const tt=T(t); if(tt!==t) n.nodeValue=n.nodeValue.replace(t,tt); } }
+  root.querySelectorAll("[title],[aria-label],[alt]").forEach(el=>{ for(const a of ["title","aria-label","alt"]){ const v=el.getAttribute(a); if(v){ const tt=T(v); if(tt!==v) el.setAttribute(a,tt); } } });
+}
+translateDom(document.body);
+$("verLine").textContent = T("Versione di prova {v} · {n} livelli in {w} mondi",{v:VERSION,n:80,w:8});
+$("langBtn").textContent = "🌐 " + EP_LANG.list.find(l=>l.code===LANG).name;
+$("langBtn").addEventListener("click",()=>{ const L_=EP_LANG.list, k=L_.findIndex(l=>l.code===LANG); EP_LANG.set(L_[(k+1)%L_.length].code); location.reload(); });
 
 /* ================== Gusti e tipi ================== */
 const GUSTI = [
@@ -492,6 +512,10 @@ function neighbors(r,c){
   const out=[]; for(const [dr,dc] of o){const rr=r+dr, cc=c+dc; if(rr>=0&&rr<MAXR&&cc>=0&&cc<ncols(rr)) out.push([rr,cc]);} return out;
 }
 
+// 0.7: nomi e descrizioni nella lingua scelta
+GUSTI.forEach(g=>g.name=T(g.name));
+WORLDS.forEach(w=>{ w.name=T(w.name); w.desc=T(w.desc); });
+NAMES.forEach((n,i)=>NAMES[i]=T(n));
 LEVELS = Array.from({length:NAMES.length},(_,n)=>({...genLevel(n), name:NAMES[n], shots:SHOTS[n], world:Math.floor(n/10)}));
 
 /* ================== Canvas, sprite e sfondi ================== */
@@ -520,6 +544,7 @@ const BAR_ITEMS=[
   {id:"neon",name:"L'insegna al neon",cost:20,x:41,y:22,w:18,z:5,say:"Di sera si vede da tutta la piazza!"},
   {id:"tazza-oro",name:"La tazza d'oro",cost:25,x:21,y:42,w:10,z:7,say:"La tazza d'oro dei baristi leggendari. Te la sei meritata!"},
 ];
+BAR_ITEMS.forEach(b=>{ b.name=T(b.name); b.say=T(b.say); });
 const ART_WORLDS=["sfondo-1-bancone.jpg","sfondo-2-torrefazione.jpg","sfondo-3-piantagione.jpg","sfondo-4-notte.jpg","sfondo-5-porto.jpg","sfondo-6-montagna.jpg","sfondo-7-viennese.jpg","sfondo-8-spazio.jpg"];
 const worldArt={}, art={}, artStatus={loaded:[],failed:[]};
 const artReady=Promise.all([...Object.values(ART_SPRITES),...ART_WORLDS,"tazzina-lanciatore.png","logo.png","icona.png","mano.png","gettone.png","bar-sfondo.jpg","barista.png","barista-festa.png","soffitto.png",...BAR_ITEMS.map(b=>"bar-"+b.id+".png")].map(file=>new Promise(resolve=>{
@@ -717,6 +742,7 @@ function drawSprite(key,x,y,scale=1,alpha=1,rot=0){
 let grid, L, lvIndex, shots, goldTotal, goldLeft, score, cur, nxt, proj, state, aim, charge, armed, armed2=null, shotsSinceDrop;
 // combinazioni di due power-up (serve la carica doppia)
 const COMBOS={"grind+moka":{key:"mg",name:"Tritamoka",power:"grind"},"capp+moka":{key:"mc",name:"Super cappuccino",power:"capp"},"capp+grind":{key:"cg",name:"Macinato fine",power:"grind"}};
+Object.values(COMBOS).forEach(c=>c.name=T(c.name));
 const comboOf=(a,b)=>COMBOS[[a,b].sort().join("+")];
 let rainbows=0, rbArmed=false, rbAsk=0, starsLit=0, winCoins=0, shotMult=1, rockets=[], winStars=0, winShots=0, bonusEnd=0, userTouched=false, handAim=null, combo=0, bonusQ=0, bonusT=0, bonusRows=0, handT=0, pops=[], falls=[], parts=[], floats=[], rings=[], wobble=new Map(), shake=0, flash=0, tipText=null, tipT=0, banner=0, endTimer=0, steamT=0, ceilingWarn=0;
 const CHARGE_MAX=16;
@@ -758,7 +784,7 @@ function paintStarbar(){
 }
 const RB_COST=30;
 function paintRainbow(){ const b=$("pb-rainbow"); if(!b) return;
-  $("rbLabel").textContent = rainbows>0 ? `Arcobaleno ×${rainbows}` : rbAsk>performance.now() ? "Tocca per comprare" : `Arcobaleno · ${RB_COST}`;
+  $("rbLabel").textContent = rainbows>0 ? `${T("Arcobaleno")} ×${rainbows}` : rbAsk>performance.now() ? T("Tocca per comprare") : `${T("Arcobaleno")} · ${RB_COST}`;
   b.classList.toggle("ready", rainbows>0 && !rbArmed); b.classList.toggle("armed", rbArmed);
   b.disabled = rainbows<=0 && (save.gettoni||0)<RB_COST; }
 function updateHud(){
@@ -766,14 +792,14 @@ function updateHud(){
   gl.parentElement.classList.toggle("done",goldLeft<=0);
   $("shotsLeft").textContent=shots; $("score").textContent=score;
   $("shotsPill").classList.toggle("low", shots<=5 && state!=="over" && state!=="bonus");
-  $("lvGoal").hidden=!L.descent; if(L.descent) $("lvGoal").textContent=`Il soffitto scende tra ${Math.max(0,L.descent-shotsSinceDrop)} tiri`;
+  $("lvGoal").hidden=!L.descent; if(L.descent) $("lvGoal").textContent=T("Il soffitto scende tra {n} tiri",{n:Math.max(0,L.descent-shotsSinceDrop)});
   paintStarbar(); paintRainbow();
   const full=charge>=CHARGE_MAX, dbl=charge>=2*CHARGE_MAX; $("meterFill").style.width=(Math.min(1,charge/(2*CHARGE_MAX))*100)+"%";
   $("meterFill").parentElement.classList.toggle("dbl",dbl);
   for(const p of ["moka","capp","grind"]){
     const b=$("pb-"+p); const un=unlocked(p);
     b.disabled=!un; b.classList.toggle("ready",un&&((full&&!armed)||(dbl&&armed&&!armed2&&armed!==p))); b.classList.toggle("armed",armed===p||armed2===p);
-    b.title = un ? "" : `Si sblocca al livello ${PUNLOCK[p]+1}`;
+    b.title = un ? "" : T("Si sblocca al livello {n}",{n:PUNLOCK[p]+1});
   }
 }
 
@@ -840,7 +866,7 @@ function popAllOf(type){
   let n=0; const golds=new Set();
   for(let r=0;r<MAXR;r++) for(let c=0;c<ncols(r);c++) if(grid[r][c]===type){ popCell(r,c,n*.015); n++; for(const [a,b] of neighbors(r,c)) if(grid[a][b]===GOLD) golds.add(a+","+b); }
   golds.forEach(k=>{const [a,b]=k.split(",").map(Number); collectGold(a,b);});
-  if(n){ sfx.pop(n); flash=.3; shake=Math.max(shake,8); buzz([30,30,50]); floats.push({x:W/2,y:200,txt:`Tutti i ${GUSTI[type].name.toLowerCase()}!`,t:0,big:true}); }
+  if(n){ sfx.pop(n); flash=.3; shake=Math.max(shake,8); buzz([30,30,50]); floats.push({x:W/2,y:200,txt:T("Tutti i {gusto}!",{gusto:GUSTI[type].name.toLowerCase()}),t:0,big:true}); }
   return n;
 }
 function groupOf(r,c,type,g=grid){
@@ -898,7 +924,7 @@ function rainbowLand(r,c){
   goldsTouched.forEach(key=>{const [a,b]=key.split(",").map(Number); collectGold(a,b);});
   score+=10*shotMult; sfx.pop(gained); flash=.3; shake=Math.max(shake,6); buzz([25,30,40]);
   floats.push({x:x0,y:y0,txt:`+${(gained+1)*10*shotMult}`,t:0,pts:true});
-  if(groups.length>=2) floats.push({x:W/2,y:y0+16,txt:`${groups.length} colori insieme!`,t:0,big:true});
+  if(groups.length>=2) floats.push({x:W/2,y:y0+16,txt:T("{n} colori insieme!",{n:groups.length}),t:0,big:true});
   const dropped=dropFloating(); afterShot(gained+dropped);
 }
 function explode(x,y){
@@ -944,7 +970,7 @@ function dropFloating(){
     if(t===GOLD){ collectGold(r,c); continue; }
     grid[r][c]=-1; falls.push({x:cellX(r,c),y:cellY(r),vx:(Math.random()-.5)*100,vy:-60-Math.random()*120,type:t,rot:0,vr:(Math.random()-.5)*6}); score+=20*shotMult; n++;
   }
-  if(n){ floats.push({x:W/2,y:DEAD_Y-40,txt:`Caduta! +${n*20*shotMult}`,t:0}); sfx.drop(); buzz(n>=6?[25,40,25]:25); }
+  if(n){ floats.push({x:W/2,y:DEAD_Y-40,txt:T("Caduta! +{n}",{n:n*20*shotMult}),t:0}); sfx.drop(); buzz(n>=6?[25,40,25]:25); }
   return n;
 }
 function addRows(){
@@ -956,7 +982,7 @@ function addRows(){
 function afterShot(gained){
   if(gained>0){ combo++;
     if(combo>=2){ const m=Math.min(5,combo); const word=["","","Doppio!","Ristretto!","Corretto!","Da barista!"][m];
-      floats.push({x:W/2,y:DEAD_Y-118,txt:`${word} x${m}`,t:0,big:true,combo:true}); sfx.combo(m); buzz([12,30,12]); }
+      floats.push({x:W/2,y:DEAD_Y-118,txt:T(word)+" x"+m,t:0,big:true,combo:true}); sfx.combo(m); buzz([12,30,12]); }
   } else { if(combo>=2) floats.push({x:SHOOT.x+92,y:SHOOT.y-12,txt:"combo persa",t:0}); combo=0; }
   const wasFull=charge>=CHARGE_MAX;
   const wasDbl=charge>=2*CHARGE_MAX;
@@ -1019,9 +1045,9 @@ let partyRaf=0, partyDone=null;
 function showParty(stars,then){
   const ws=PARTY_WORDS[stars-1], word=ws[Math.floor(Math.random()*ws.length)];
   const nimg = art["barista-festa.png"]?"barista-festa.png": art["barista.png"]?"barista.png":null;
-  $("partyBody").innerHTML=`<h2>${word}</h2><p>Livello ${lvIndex+1} completato!</p>
+  $("partyBody").innerHTML=`<h2>${T(word)}</h2><p>${T("Livello {n} completato!",{n:lvIndex+1})}</p>
     <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}">★</span>`).join("")}</div>
-    ${nimg?`<img class="barista" src="${ART_ROOT}${nimg}" alt="Sofia festeggia">`:""}`;
+    ${nimg?`<img class="barista" src="${ART_ROOT}${nimg}" alt="${T("Sofia festeggia")}">`:""}`;
   const pv=$("party"); pv.hidden=false; sfx.party(); buzz([40,50,40,50,80]);
   const fx=$("partyFx"), g=fx.getContext("2d"), d=Math.min(2,window.devicePixelRatio||1);
   const bw=fx.clientWidth||innerWidth, bh=fx.clientHeight||innerHeight; fx.width=bw*d; fx.height=bh*d;
@@ -1049,22 +1075,22 @@ function finish(won){
     const stars=winStars;
     const last=lvIndex>=LEVELS.length-1;
     const worldEnd = (lvIndex+1)%10===0 && !last;
-    card.innerHTML=`<h2>${["Fatto!","Ottimo!","Perfetto!"][stars-1]}</h2>
+    card.innerHTML=`<h2>${T(["Fatto!","Ottimo!","Perfetto!"][stars-1])}</h2>
       <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}">★</span>`).join("")}</div>
-      <p>${score} punti${winShots>0?` · ${winShots===1?"1 tiro avanzato è diventato bonus":`${winShots} tiri avanzati sono diventati bonus`}`:""}</p>
-      <p class="gain">+${winCoins} gettoni${save.streak>=2?` · serie di ${save.streak} vittorie`:""}</p>
-      ${worldEnd?`<p style="color:var(--crema-hi)">Hai sbloccato il mondo «${WORLDS[L.world+1].name}»!</p>`:""}
-      <div class="row">${last?`<button class="btn" data-act="map">Mappa</button>`:`<button class="btn" data-act="next">Avanti</button>`}<button class="btn ghost" data-act="retry">Rigioca</button></div>
-      ${last?`<p class="small">Hai finito tutti i ${LEVELS.length} livelli. Sei un barista leggendario!</p>`:""}`;
+      <p>${T("{n} punti",{n:score})}${winShots>0?` · ${winShots===1?T("1 tiro avanzato è diventato bonus"):T("{n} tiri avanzati sono diventati bonus",{n:winShots})}`:""}</p>
+      <p class="gain">${T("+{n} gettoni",{n:winCoins})}${save.streak>=2?` · ${T("serie di {n} vittorie",{n:save.streak})}`:""}</p>
+      ${worldEnd?`<p style="color:var(--crema-hi)">${T("Hai sbloccato il mondo «{w}»!",{w:WORLDS[L.world+1].name})}</p>`:""}
+      <div class="row">${last?`<button class="btn" data-act="map">${T("Mappa")}</button>`:`<button class="btn" data-act="next">${T("Avanti")}</button>`}<button class="btn ghost" data-act="retry">${T("Rigioca")}</button></div>
+      ${last?`<p class="small">${T("Hai finito tutti i {n} livelli. Sei un barista leggendario!",{n:LEVELS.length})}</p>`:""}`;
     updateHud(); showParty(stars,()=>{ $("veil").hidden=false; for(let i=0;i<stars;i++) setTimeout(()=>{ sfx.star(i); buzz(i===2?[30,40,60]:25); }, 300+i*180); });
     return;
   } else {
     sfx.lose(); buzz(90);
     const canMore = shots<=0 && goldLeft>0 && !L.moreUsed;
-    card.innerHTML=`<h2>Quasi!</h2><p>${L.reason} Mancano ${goldLeft} chicchi d'oro.</p>
-      ${canMore?`<button class="btn" data-act="more" ${save.gettoni>=MORE_COST?"":"disabled"}>+5 tiri · ${MORE_COST} gettoni</button><p class="small">Hai ${save.gettoni} gettoni</p>`:""}
-      ${(save.fails[lvIndex]||0)===2?`<p class="small">Se perdi ancora, Sofia ti dà una mano.</p>`:""}
-      <div class="row"><button class="btn" data-act="retry">Riprova</button><button class="btn ghost" data-act="map">Mappa</button></div>`;
+    card.innerHTML=`<h2>${T("Quasi!")}</h2><p>${T(L.reason)} ${T("Mancano {n} chicchi d'oro.",{n:goldLeft})}</p>
+      ${canMore?`<button class="btn" data-act="more" ${save.gettoni>=MORE_COST?"":"disabled"}>${T("+5 tiri · {n} gettoni",{n:MORE_COST})}</button><p class="small">${T("Hai {n} gettoni",{n:save.gettoni})}</p>`:""}
+      ${(save.fails[lvIndex]||0)===2?`<p class="small">${T("Se perdi ancora, Sofia ti dà una mano.")}</p>`:""}
+      <div class="row"><button class="btn" data-act="retry">${T("Riprova")}</button><button class="btn ghost" data-act="map">${T("Mappa")}</button></div>`;
   }
   updateHud(); $("veil").hidden=false;
 }
@@ -1215,7 +1241,7 @@ function draw(dt,now){
   const sa=swapAnim>0?1+Math.sin(swapAnim/.25*Math.PI)*.18:1;
   drawSprite(nxt,NEXT.x,NEXT.y,.74*sa);
   if(state==="aim"||state==="flying"){ const bob=Math.sin(t*3)*1.2; drawSprite(rbArmed?"rainbow":(armed||cur),SHOOT.x,SHOOT.y-8+bob,sa); if(armed2) drawSprite(armed2,SHOOT.x+22,SHOOT.y-26+bob,.6*sa); }
-  ctx.fillStyle="rgba(255,247,234,.6)"; ctx.font="800 10px Nunito, system-ui, sans-serif"; ctx.textAlign="center"; ctx.fillText("scambia",NEXT.x,NEXT.y+34);
+  ctx.fillStyle="rgba(255,247,234,.6)"; ctx.font="800 10px Nunito, system-ui, sans-serif"; ctx.textAlign="center"; ctx.fillText(T("scambia"),NEXT.x,NEXT.y+34);
   // proiettile
   if(proj){
     proj.trail.forEach(([x,y],i)=>{ drawSprite(proj.power||proj.type,x,y,.55+i*.05,(i+1)/proj.trail.length*.22); });
@@ -1247,21 +1273,21 @@ function draw(dt,now){
     ctx.save(); ctx.translate(f.x,f.y-f.t*(f.big?20:45)); ctx.scale(sc,sc); ctx.globalAlpha=1-k*k;
     ctx.font=`900 ${f.big?(f.combo?28:26):f.pts?16:18}px Grandstander, system-ui, sans-serif`; ctx.textAlign="center"; ctx.lineJoin="round";
     ctx.lineWidth=5; ctx.strokeStyle="rgba(40,18,8,.85)"; ctx.strokeText(f.txt,0,0);
-    ctx.fillStyle=f.gold||f.combo?"#ffcc4d":f.pts?"#fff2c2":f.big?"#ffe7bf":"#fff7ea"; ctx.fillText(f.txt,0,0); ctx.restore(); return true; });
+    ctx.fillStyle=f.gold||f.combo?"#ffcc4d":f.pts?"#fff2c2":f.big?"#ffe7bf":"#fff7ea"; ctx.fillText(T(f.txt),0,0); ctx.restore(); return true; });
   ctx.restore();
   if(flash>0){ ctx.fillStyle=`rgba(255,240,210,${flash*.5})`; ctx.fillRect(0,0,W,H); flash=Math.max(0,flash-dt*1.5); }
   // titolo del livello
   if(banner>0){ banner-=dt; const k=Math.min(1,banner/.4), y=230;
     ctx.globalAlpha=k; ctx.fillStyle="rgba(30,14,8,.78)"; rrect(ctx,30,y-44,W-60,84,22); ctx.fill(); ctx.strokeStyle="rgba(240,201,142,.4)"; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.textAlign="center"; ctx.fillStyle="#f0c98e"; ctx.font="800 13px Nunito, system-ui, sans-serif"; ctx.fillText(`${WORLDS[L.world].name.toUpperCase()} · LIVELLO ${lvIndex+1}`,W/2,y-18);
+    ctx.textAlign="center"; ctx.fillStyle="#f0c98e"; ctx.font="800 13px Nunito, system-ui, sans-serif"; ctx.fillText(T("{w} · LIVELLO {n}",{w:WORLDS[L.world].name.toUpperCase(),n:lvIndex+1}),W/2,y-18);
     ctx.fillStyle="#fff7ea"; ctx.font="900 26px Grandstander, system-ui, sans-serif"; ctx.fillText(L.name,W/2,y+10);
-    ctx.fillStyle="#ffcc4d"; ctx.font="800 13px Nunito, system-ui, sans-serif"; ctx.fillText(`Libera ${goldTotal} chicchi d'oro in ${L.shots} tiri`,W/2,y+30); ctx.globalAlpha=1; }
+    ctx.fillStyle="#ffcc4d"; ctx.font="800 13px Nunito, system-ui, sans-serif"; ctx.fillText(T("Libera {g} chicchi d'oro in {s} tiri",{g:goldTotal,s:L.shots}),W/2,y+30); ctx.globalAlpha=1; }
   drawHand(dt,t);
   // suggerimento
   if(tipText&&state==="aim"&&banner<=0){ tipT+=dt; const a=Math.min(1,tipT*3); ctx.globalAlpha=a;
     const bx=26,by=DEAD_Y-86,bw=W-52,bh=56; ctx.fillStyle="rgba(25,12,6,.82)"; rrect(ctx,bx,by,bw,bh,16); ctx.fill(); ctx.strokeStyle="rgba(240,201,142,.45)"; ctx.lineWidth=1.5; ctx.stroke();
-    ctx.fillStyle="#fff7ea"; ctx.font="900 15px Nunito, system-ui, sans-serif"; ctx.textAlign="center"; ctx.fillText(tipText[0],W/2,by+23);
-    ctx.fillStyle="#f0c98e"; ctx.font="800 12.5px Nunito, system-ui, sans-serif"; ctx.fillText(tipText[1],W/2,by+42); ctx.globalAlpha=1; }
+    ctx.fillStyle="#fff7ea"; ctx.font="900 15px Nunito, system-ui, sans-serif"; ctx.textAlign="center"; ctx.fillText(T(tipText[0]),W/2,by+23);
+    ctx.fillStyle="#f0c98e"; ctx.font="800 12.5px Nunito, system-ui, sans-serif"; ctx.fillText(T(tipText[1]),W/2,by+42); ctx.globalAlpha=1; }
   ctx.setTransform(1,0,0,1,0,0);
 }
 
@@ -1316,7 +1342,7 @@ function showMap(){
       const st=save.stars[i]||0, un=isUnlocked(i);
       btn.disabled=!un; btn.innerHTML=`${i+1}<span class="st">${"★".repeat(st)}${"☆".repeat(3-st)}</span>`;
       btn.style.left=nodeX(k,w)+"%"; btn.style.top=nodeY(k)+"px";
-      btn.setAttribute("aria-label",`Livello ${i+1}, ${LEVELS[i].name}${un?"":", bloccato"}`);
+      btn.setAttribute("aria-label",T(un?"Livello {n}, {name}":"Livello {n}, {name}, bloccato",{n:i+1,name:LEVELS[i].name}));
       if(un) btn.addEventListener("click",()=>{ ensureAudio(); startLevel(i); });
       el.appendChild(btn);
       if(i===current && art["barista.png"]){ const x=nodeX(k,w); const im=document.createElement("img"); im.className="here"; im.src=ART_ROOT+"barista.png"; im.alt="";
@@ -1329,6 +1355,7 @@ function showMap(){
 }
 // 0.6: prima del livello: obiettivo grande e scelta dei power-up da comprare con i gettoni
 const BOOSTS=[{id:"rainbow",name:"Bolla arcobaleno",img:"bolla-arcobaleno.png",cost:30},{id:"charge",name:"Power-up carico",img:"powerup-moka.png",cost:30},{id:"shots",name:"+3 tiri",img:"tazzina-lanciatore.png",cost:30}];
+BOOSTS.forEach(b=>b.name=T(b.name));
 let preSel=new Set(), preLevel=0;
 function startLevel(i){ preLevel=i; preSel=new Set(); paintPre(); $("veil").hidden=false; }
 function paintPre(){
@@ -1337,15 +1364,15 @@ function paintPre(){
   const spend=[...preSel].reduce((a,id)=>a+BOOSTS.find(b=>b.id===id).cost,0);
   const icon = art["chicco-oro.png"]?`<img src="${ART_ROOT}chicco-oro.png" alt="">`:`<span class="gdot"></span>`;
   $("card").innerHTML=`<div class="pre" style="display:contents">
-    <p class="small" style="letter-spacing:.08em;text-transform:uppercase;color:var(--crema)">${WORLDS[Lv.world].name} · Livello ${i+1}</p>
+    <p class="small" style="letter-spacing:.08em;text-transform:uppercase;color:var(--crema)">${WORLDS[Lv.world].name} · ${T("Livello {n}",{n:i+1})}</p>
     <h2>${Lv.name}</h2>
     <div class="stars" style="margin-top:-4px">${[0,1,2].map(k=>`<span class="${k<st?"on":""}" style="font-size:30px">★</span>`).join("")}</div>
-    <div class="goal">${icon}<div><b>Libera ${gold} chicchi d'oro</b>in ${Lv.shots} tiri${Lv.descent?" · attento al soffitto!":""}</div></div>
-    <p style="font-size:13px">Vuoi partire con un aiuto?</p>
+    <div class="goal">${icon}<div><b>${T("Libera {n} chicchi d'oro",{n:gold})}</b>${T("in {n} tiri",{n:Lv.shots})}${Lv.descent?" · "+T("attento al soffitto!"):""}</div></div>
+    <p style="font-size:13px">${T("Vuoi partire con un aiuto?")}</p>
     <div class="boosts">${BOOSTS.map(b=>{ const on=preSel.has(b.id), can=on||(save.gettoni-spend)>=b.cost;
-      return `<button class="boost ${on?"on":""}" data-act="boost" data-b="${b.id}" ${can?"":"disabled"}><img src="${ART_ROOT}${b.img}" alt="">${b.name}<span class="cost">${on?"✓ scelto":`${coinHtml()}${b.cost}`}</span></button>`; }).join("")}</div>
-    <p class="small">Hai ${save.gettoni||0} gettoni${spend?` · ne usi ${spend}`:""}</p>
-    <div class="row"><button class="btn" data-act="play">Gioca!</button><button class="btn ghost" data-act="pclose">Indietro</button></div></div>`;
+      return `<button class="boost ${on?"on":""}" data-act="boost" data-b="${b.id}" ${can?"":"disabled"}><img src="${ART_ROOT}${b.img}" alt="">${b.name}<span class="cost">${on?"✓ "+T("scelto"):`${coinHtml()}${b.cost}`}</span></button>`; }).join("")}</div>
+    <p class="small">${T("Hai {n} gettoni",{n:save.gettoni||0})}${spend?` · ${T("ne usi {n}",{n:spend})}`:""}</p>
+    <div class="row"><button class="btn" data-act="play">${T("Gioca!")}</button><button class="btn ghost" data-act="pclose">${T("Indietro")}</button></div></div>`;
 }
 function beginLevel(i){
   const spend=[...preSel].reduce((a,id)=>a+BOOSTS.find(b=>b.id===id).cost,0);
@@ -1354,30 +1381,30 @@ function beginLevel(i){
   if(preSel.has("charge")) charge=Math.min(2*CHARGE_MAX,Math.max(charge,CHARGE_MAX));
   if(preSel.has("shots")) shots+=3;
   if(preSel.has("rainbow")) rainbows=1;
-  if(preSel.size){ tipText=["Aiuti pronti: "+[...preSel].map(id=>id==="charge"?"power-up carico":id==="rainbow"?"bolla arcobaleno":"+3 tiri").join(", "), tipText&&tipText[0]||"Buona partita!"]; }
+  if(preSel.size){ tipText=[T("Aiuti pronti:")+" "+[...preSel].map(id=>T(id==="charge"?"power-up carico":id==="rainbow"?"bolla arcobaleno":"+3 tiri")).join(", "), tipText&&tipText[0]||"Buona partita!"]; }
   updateHud(); show("game"); fit();
 }
 function applyHelp(i){
   const msg=[];
   if((save.fails[i]||0)>=3){ shots+=3; charge=Math.max(charge,CHARGE_MAX); msg.push("Aiuto di Sofia: +3 tiri"); }
-  if(save.streak>=3){ charge=Math.max(charge,CHARGE_MAX); msg.push(`Serie di ${save.streak} vittorie: power-up pronto!`); }
+  if(save.streak>=3){ charge=Math.max(charge,CHARGE_MAX); msg.push(T("Serie di {n} vittorie: power-up pronto!",{n:save.streak})); }
   else if(save.streak===2){ charge=Math.max(charge,CHARGE_MAX/2); msg.push("Serie di 2 vittorie: power-up a metà"); }
   if(save.streak>=5){ shots+=2; msg.push("e 2 tiri in più"); }
   if(save.freeCharge>0){ save.freeCharge--; charge=Math.min(2*CHARGE_MAX,charge+CHARGE_MAX); msg.push("Power-up regalato dalla moka!"); }
   if(save.extraShots>0){ save.extraShots--; shots+=5; msg.push("+5 tiri dalla moka della fortuna"); }
-  if(msg.length){ persist(); if(!tipText) tipText=[msg[0], msg.slice(1).join(" · ")||"Buona partita!"]; buzz(20); }
+  if(msg.length){ msg.forEach((m,k)=>msg[k]=T(m)); persist(); if(!tipText) tipText=[msg[0], msg.slice(1).join(" · ")||"Buona partita!"]; buzz(20); }
   updateHud();
 }
 $("playBtn").addEventListener("click",()=>{ensureAudio();showMap();});
 $("mapBack").addEventListener("click",()=>show("home"));
 $("gameBack").addEventListener("click",showMap);
-function paintSound(){ $("soundBtn").textContent="Suono: "+(soundOn?"sì":"no"); $("soundBtn").setAttribute("aria-pressed",String(soundOn)); }
+function paintSound(){ $("soundBtn").textContent=T("Suono: "+(soundOn?"sì":"no")); $("soundBtn").setAttribute("aria-pressed",String(soundOn)); }
 $("soundBtn").addEventListener("click",()=>{ soundOn=!soundOn; try{localStorage.setItem(KEY+"-snd",soundOn?"1":"0");}catch(e){} if(soundOn) ensureAudio(); paintSound(); });
-function paintUnlock(){ $("unlockBtn").textContent = save.unlockAll ? "Livelli: tutti sbloccati" : "Sblocca tutti (prova)"; }
+function paintUnlock(){ $("unlockBtn").textContent = T(save.unlockAll ? "Livelli: tutti sbloccati" : "Sblocca tutti (prova)"); }
 $("unlockBtn").addEventListener("click",()=>{ save.unlockAll=!save.unlockAll; persist(); paintUnlock(); });
-function paintVibra(){ $("vibraBtn").textContent="Vibrazione: "+(vibraOn?"sì":"no"); $("vibraBtn").setAttribute("aria-pressed",String(vibraOn)); }
+function paintVibra(){ $("vibraBtn").textContent=T("Vibrazione: "+(vibraOn?"sì":"no")); $("vibraBtn").setAttribute("aria-pressed",String(vibraOn)); }
 $("vibraBtn").addEventListener("click",()=>{ vibraOn=!vibraOn; try{localStorage.setItem("espresso-pop-v2-vib",vibraOn?"1":"0");}catch(e){} paintVibra(); buzz(30); });
-function paintMusic(){ $("musicBtn").textContent="Musica: "+(musicOn?"sì":"no"); $("musicBtn").setAttribute("aria-pressed",String(musicOn)); }
+function paintMusic(){ $("musicBtn").textContent=T("Musica: "+(musicOn?"sì":"no")); $("musicBtn").setAttribute("aria-pressed",String(musicOn)); }
 $("musicBtn").addEventListener("click",()=>{ musicOn=!musicOn; try{localStorage.setItem(KEY+"-mus",musicOn?"1":"0");}catch(e){} ensureAudio(); playMusic(); paintMusic(); });
 paintSound(); paintVibra(); paintUnlock(); paintMusic();
 window.addEventListener("resize",()=>{ if(!$("game").hidden) fit(); });
@@ -1394,19 +1421,19 @@ const DAILY=[20,30,40,50,60,80,150];
 function checkDaily(){
   if(save.daily.last===today()) return false;
   const day = save.daily.last===yesterday() ? (save.daily.day%7)+1 : 1;
-  openCard(`<h2>Premio del giorno</h2><p>Torna ogni giorno: il settimo giorno c'è il premio grande!</p>
-    <div class="days">${DAILY.map((g,i)=>`<div class="${i+1<day?"done":i+1===day?"today":""} ${i===6?"big":""}">G${i+1}${coinHtml()}${g}${i===6?" + power-up":""}</div>`).join("")}</div>
-    <button class="btn" data-act="daily" data-day="${day}">Ritira ${DAILY[day-1]} gettoni</button>`);
+  openCard(`<h2>${T("Premio del giorno")}</h2><p>${T("Torna ogni giorno: il settimo giorno c'è il premio grande!")}</p>
+    <div class="days">${DAILY.map((g,i)=>`<div class="${i+1<day?"done":i+1===day?"today":""} ${i===6?"big":""}">${T("G")}${i+1}${coinHtml()}${g}${i===6?" + power-up":""}</div>`).join("")}</div>
+    <button class="btn" data-act="daily" data-day="${day}">${T("Ritira {n} gettoni",{n:DAILY[day-1]})}</button>`);
   return true;
 }
 // moka della fortuna: una volta al giorno
 const WHEEL=[{g:20,w:24},{g:30,w:22},{g:50,w:16},{g:100,w:6},{charge:1,w:16},{shots:5,w:16}];
-function prizeHtml(p){ return p.g? `${coinHtml()}<span>${p.g} gettoni</span>` : p.charge? `<img src="${ART_ROOT}powerup-moka.png" alt=""><span>Power-up pronto</span>` : `<img src="${ART_ROOT}tazzina-lanciatore.png" alt=""><span>+5 tiri</span>`; }
+function prizeHtml(p){ return p.g? `${coinHtml()}<span>${T("{n} gettoni",{n:p.g})}</span>` : p.charge? `<img src="${ART_ROOT}powerup-moka.png" alt=""><span>${T("Power-up pronto")}</span>` : `<img src="${ART_ROOT}tazzina-lanciatore.png" alt=""><span>${T("+5 tiri")}</span>`; }
 function openWheel(){
   const done=save.wheel===today();
-  openCard(`<h2>Moka della fortuna</h2><p>${done?"Hai già girato la ghiera oggi. Torna domani!":"Gira la ghiera della moka una volta al giorno e vinci un premio."}</p>
+  openCard(`<h2>${T("Moka della fortuna")}</h2><p>${T(done?"Hai già girato la ghiera oggi. Torna domani!":"Gira la ghiera della moka una volta al giorno e vinci un premio.")}</p>
     <div class="reel" id="reel"><img src="${ART_ROOT}powerup-moka.png" alt="Moka"></div>
-    <div class="row">${done?"":`<button class="btn" data-act="spin">Gira!</button>`}<button class="btn ghost" data-act="close">Chiudi</button></div>`);
+    <div class="row">${done?"":`<button class="btn" data-act="spin">${T("Gira!")}</button>`}<button class="btn ghost" data-act="close">${T("Chiudi")}</button></div>`);
 }
 function spinWheel(){
   const tot=WHEEL.reduce((a,p)=>a+p.w,0); let r=Math.random()*tot, prize=WHEEL[0]; for(const p of WHEEL){ if((r-=p.w)<0){prize=p;break;} }
@@ -1415,7 +1442,7 @@ function spinWheel(){
   let k=0, delay=60; const step=()=>{ const p=k<22?WHEEL[k%WHEEL.length]:prize; reel.innerHTML=prizeHtml(p); tone(500+(k%6)*80,.04,"triangle",.05,1.2); buzz(6);
     if(k<22){ k++; delay*=1.09; setTimeout(step,delay); }
     else { reel.classList.remove("spin"); sfx.win(); buzz([30,40,60]);
-      $("card").querySelector(".row").innerHTML=`<p class="gain">${prize.g?`+${prize.g} gettoni!`:prize.charge?"Power-up pronto nel prossimo livello!":"+5 tiri nel prossimo livello!"}</p><button class="btn" data-act="close">Grazie!</button>`; paintCoins(); } };
+      $("card").querySelector(".row").innerHTML=`<p class="gain">${prize.g?T("+{n} gettoni!",{n:prize.g}):T(prize.charge?"Power-up pronto nel prossimo livello!":"+5 tiri nel prossimo livello!")}</p><button class="btn" data-act="close">${T("Grazie!")}</button>`; paintCoins(); } };
   step();
 }
 // evento facoltativo del weekend: raccogli chicchi d'oro, premio in gettoni
@@ -1426,8 +1453,8 @@ function evtSync(){ const id=evtId(); if(id&&save.evt.id!==id) save.evt={id,got:
 function paintEvt(){
   const box=$("evtBox"); if(!evtActive()){ box.innerHTML=""; return; } evtSync();
   const g=Math.min(EVT_GOAL,save.evt.got);
-  box.innerHTML=`<div class="evt"><div style="flex:1"><b>Raccolta del weekend</b>Libera ${EVT_GOAL} chicchi d'oro in qualsiasi livello: ${g}/${EVT_GOAL} · premio ${EVT_PRIZE} gettoni<div class="prog"><i style="width:${g/EVT_GOAL*100}%"></i></div></div>
-    ${save.evt.claimed?"<span>Fatto ✓</span>":g>=EVT_GOAL?`<button class="btn" id="evtClaim">Ritira</button>`:""}</div>`;
+  box.innerHTML=`<div class="evt"><div style="flex:1"><b>${T("Raccolta del weekend")}</b>${T("Libera {n} chicchi d'oro in qualsiasi livello: {g}/{n} · premio {p} gettoni",{n:EVT_GOAL,g,p:EVT_PRIZE})}<div class="prog"><i style="width:${g/EVT_GOAL*100}%"></i></div></div>
+    ${save.evt.claimed?`<span>${T("Fatto")} ✓</span>`:g>=EVT_GOAL?`<button class="btn" id="evtClaim">${T("Ritira")}</button>`:""}</div>`;
   const b=$("evtClaim"); if(b) b.addEventListener("click",()=>{ save.evt.claimed=true; save.gettoni+=EVT_PRIZE; persist(); sfx.win(); buzz([30,40,60]); paintEvt(); paintCoins(); });
 }
 // Il Bar di Sofia
@@ -1436,16 +1463,16 @@ function starsSpent(){ return BAR_ITEMS.filter(b=>save.bar.includes(b.id)).reduc
 function showBar(newId){
   show("bar"); const avail=starsTotal()-starsSpent(); $("barStars").textContent=avail;
   const sc=$("scene"); const got=BAR_ITEMS.filter(b=>save.bar.includes(b.id));
-  let h = art["bar-sfondo.jpg"] ? `<img class="bg" src="${ART_ROOT}bar-sfondo.jpg" alt="">` : `<div class="empty">${got.length?`Hai già sistemato: ${got.map(b=>b.name.toLowerCase()).join(", ")}.<br>(Le immagini del bar arrivano presto.)`:"Il vecchio bar della nonna di Sofia aspetta di tornare a vivere.<br>Usa le stelle dei livelli per rimetterlo a nuovo!"}</div>`;
+  let h = art["bar-sfondo.jpg"] ? `<img class="bg" src="${ART_ROOT}bar-sfondo.jpg" alt="">` : `<div class="empty">${got.length?T("Hai già sistemato: {x}.",{x:got.map(b=>b.name.toLowerCase()).join(", ")}):T("Il vecchio bar della nonna di Sofia aspetta di tornare a vivere.")+"<br>"+T("Usa le stelle dei livelli per rimetterlo a nuovo!")}</div>`;
   for(const b of [...got].sort((a,b)=>a.z-b.z)) if(art["bar-"+b.id+".png"]) h+=`<img class="${b.id===newId?"new":""}" src="${ART_ROOT}bar-${b.id}.png" alt="${b.name}" style="left:${b.x}%;top:${b.y}%;width:${b.w}%">`;
   const last = newId ? BAR_ITEMS.find(b=>b.id===newId) : null;
-  const say = last ? last.say : got.length===BAR_ITEMS.length ? "Il bar è tornato più bello di prima. Grazie, barista!" : got.length ? "Che bello vedere il bar che rinasce!" : "Ciao! Io sono Sofia. Ho ereditato il vecchio bar di mia nonna: mi aiuti a rimetterlo a nuovo?";
+  const say = last ? last.say : got.length===BAR_ITEMS.length ? T("Il bar è tornato più bello di prima. Grazie, barista!") : got.length ? T("Che bello vedere il bar che rinasce!") : T("Ciao! Io sono Sofia. Ho ereditato il vecchio bar di mia nonna: mi aiuti a rimetterlo a nuovo?");
   if(art["barista.png"]) h+=`<img src="${ART_ROOT}barista.png" alt="Sofia" style="left:-2%;bottom:0;width:34%;z-index:20">`;
   h+=`<div class="say">${say}</div>`;
   sc.innerHTML=h;
   const next=BAR_ITEMS.find(b=>!save.bar.includes(b.id));
-  $("nextItem").innerHTML = next ? `<div><b>${next.name}</b><span class="small">Costa ★ ${next.cost} · hai ★ ${avail}</span></div><button class="btn" id="buyBtn" ${avail>=next.cost?"":"disabled"}>Sistema!</button>`
-    : `<div><b>Bar completato!</b><span class="small">Hai sistemato tutto il bar di Sofia.</span></div>`;
+  $("nextItem").innerHTML = next ? `<div><b>${next.name}</b><span class="small">${T("Costa ★ {c} · hai ★ {a}",{c:next.cost,a:avail})}</span></div><button class="btn" id="buyBtn" ${avail>=next.cost?"":"disabled"}>${T("Sistema!")}</button>`
+    : `<div><b>${T("Bar completato!")}</b><span class="small">${T("Hai sistemato tutto il bar di Sofia.")}</span></div>`;
   const bb=$("buyBtn"); if(bb) bb.addEventListener("click",()=>{ save.bar.push(next.id); persist(); sfx.win(); buzz([30,40,60]); showBar(next.id); });
   $("items").innerHTML=BAR_ITEMS.map(b=>`<div class="${save.bar.includes(b.id)?"got":""}">${save.bar.includes(b.id)?"✓ ":""}${b.name}<br>★ ${b.cost}</div>`).join("");
 }
