@@ -1,16 +1,27 @@
 plugins { id 'com.android.application' }
+
+// ID AdMob di PROVA di Google: mostrano video finti, non fanno guadagnare.
+// Quando Paolo avra' l'account AdMob, mettere i suoi ID in gradle.properties (admobAppId, admobRewardedId).
+def TEST_ADMOB_APP = 'ca-app-pub-3940256099942544~3347511713'
+def TEST_ADMOB_REWARDED = 'ca-app-pub-3940256099942544/5224354917'
+def admobApp = (findProperty('admobAppId') ?: TEST_ADMOB_APP).toString()
+def admobRewarded = (findProperty('admobRewardedId') ?: TEST_ADMOB_REWARDED).toString()
+
+// Chiave vera (di caricamento per il Play Store): arriva dai segreti di GitHub, mai scritta nel repository.
+def uploadStore = System.getenv('EP_UPLOAD_KEYSTORE')   // percorso del file .jks
+def haveUploadKey = uploadStore && file(uploadStore).exists()
+
 android {
     namespace 'com.espressopop.game'
-    compileSdk 34
+    compileSdk 36
     defaultConfig {
-        // Versione di prova: stesso identificativo e stessa chiave di EspressoPop-0.3.1-prova.apk,
-        // cosi' ogni nuovo APK si installa come aggiornamento senza perdere i progressi.
-        applicationId 'com.espressopop.game.prova'
         minSdk 24
-        targetSdk 34
-        versionCode 5
-        versionName '0.3.2'
+        targetSdk 36
+        versionCode 15
+        versionName '0.8'
     }
+    buildFeatures { buildConfig true }
+
     signingConfigs {
         prova {
             // Chiave di PROVA (non e' la chiave per il Play Store).
@@ -19,10 +30,56 @@ android {
             keyAlias 'espresso-pop-debug'
             keyPassword 'android'
         }
+        if (haveUploadKey) {
+            negozio {
+                storeFile file(uploadStore)
+                storePassword System.getenv('EP_UPLOAD_PASSWORD')
+                keyAlias System.getenv('EP_UPLOAD_ALIAS') ?: 'espresso-pop'
+                keyPassword System.getenv('EP_UPLOAD_PASSWORD')
+            }
+        }
     }
+
+    flavorDimensions 'canale'
+    productFlavors {
+        // Versione di prova: stesso identificativo e stessa chiave delle APK "prova" gia' installate,
+        // cosi' ogni nuovo APK si installa come aggiornamento senza perdere i progressi.
+        prova {
+            dimension 'canale'
+            applicationId 'com.espressopop.game.prova'
+            resValue 'string', 'app_name', 'Espresso Pop Prova'
+            manifestPlaceholders = [admobAppId: TEST_ADMOB_APP]
+            buildConfigField 'String', 'REWARDED_ID', "\"${TEST_ADMOB_REWARDED}\""
+            buildConfigField 'boolean', 'NEGOZIO', 'false'
+            signingConfig signingConfigs.prova
+        }
+        // Versione per il Play Store: identificativo definitivo, non si potra' piu' cambiare.
+        negozio {
+            dimension 'canale'
+            applicationId 'com.espressopop.game'
+            resValue 'string', 'app_name', 'Espresso Pop'
+            manifestPlaceholders = [admobAppId: admobApp]
+            buildConfigField 'String', 'REWARDED_ID', "\"${admobRewarded}\""
+            buildConfigField 'boolean', 'NEGOZIO', 'true'
+            // Senza segreti l'AAB esce non firmato (si firma poi a mano con la chiave sul desktop).
+            if (haveUploadKey) signingConfig signingConfigs.negozio
+        }
+    }
+
     buildTypes {
         debug { signingConfig signingConfigs.prova }
-        release { minifyEnabled false; signingConfig signingConfigs.prova }
+        release {
+            // R8 toglie il codice non usato delle librerie (pubblicita', pagamenti): app molto piu' leggera.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+}
+
+dependencies {
+    implementation 'com.google.android.gms:play-services-ads:25.5.0'
+    implementation 'com.google.android.ump:user-messaging-platform:4.0.0'
+    implementation 'com.android.billingclient:billing:8.3.0'
 }
