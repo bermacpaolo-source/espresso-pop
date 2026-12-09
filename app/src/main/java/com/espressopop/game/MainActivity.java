@@ -23,7 +23,7 @@ import android.widget.FrameLayout;
  */
 public class MainActivity extends Activity {
     /** Informativa sulla privacy pubblicata online. */
-    static final String PRIVACY_URL = "https://claude.ai/artifact/PRIVACY_SLUG";
+    static final String PRIVACY_URL = "https://claude.ai/artifact/CGKC8k9D2xVBn2J79dd85S";
 
     private WebView web;
     private Annunci annunci;

@@ -45,10 +45,10 @@ jobs:
         env:
           EP_UPLOAD_PASSWORD: ${{ secrets.EP_UPLOAD_PASSWORD }}
           EP_UPLOAD_ALIAS: ${{ secrets.EP_UPLOAD_ALIAS }}
-        run: gradle :app:assembleProvaDebug :app:bundleNegozioRelease --no-daemon
+        run: gradle :app:assembleProvaRelease :app:bundleNegozioRelease --no-daemon
       - name: Prepara i file
         run: |
-          cp app/build/outputs/apk/prova/debug/app-prova-debug.apk EspressoPop.apk
+          cp app/build/outputs/apk/prova/release/app-prova-release.apk EspressoPop.apk
           cp app/build/outputs/bundle/negozioRelease/app-negozio-release.aab EspressoPop-PlayStore.aab
           if [ -n "$EP_UPLOAD_KEYSTORE" ]; then jarsigner -verify EspressoPop-PlayStore.aab | tail -1; fi
           ls -la *.apk *.aab

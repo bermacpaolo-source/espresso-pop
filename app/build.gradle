@@ -51,6 +51,7 @@ android {
             manifestPlaceholders = [admobAppId: TEST_ADMOB_APP]
             buildConfigField 'String', 'REWARDED_ID', "\"${TEST_ADMOB_REWARDED}\""
             buildConfigField 'boolean', 'NEGOZIO', 'false'
+            signingConfig signingConfigs.prova
         }
         // Versione per il Play Store: identificativo definitivo, non si potra' piu' cambiare.
         negozio {
@@ -60,15 +61,18 @@ android {
             manifestPlaceholders = [admobAppId: admobApp]
             buildConfigField 'String', 'REWARDED_ID', "\"${admobRewarded}\""
             buildConfigField 'boolean', 'NEGOZIO', 'true'
+            // Senza segreti l'AAB esce non firmato (si firma poi a mano con la chiave sul desktop).
+            signingConfig haveUploadKey ? signingConfigs.negozio : null
         }
     }
 
     buildTypes {
         debug { signingConfig signingConfigs.prova }
         release {
-            minifyEnabled false
-            // Senza segreti l'AAB esce non firmato (si firma poi a mano con la chiave sul desktop).
-            signingConfig haveUploadKey ? signingConfigs.negozio : null
+            // R8 toglie il codice non usato delle librerie (pubblicita', pagamenti): app molto piu' leggera.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
     compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
