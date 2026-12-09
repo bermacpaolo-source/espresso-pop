@@ -62,7 +62,7 @@ android {
             buildConfigField 'String', 'REWARDED_ID', "\"${admobRewarded}\""
             buildConfigField 'boolean', 'NEGOZIO', 'true'
             // Senza segreti l'AAB esce non firmato (si firma poi a mano con la chiave sul desktop).
-            signingConfig haveUploadKey ? signingConfigs.negozio : null
+            if (haveUploadKey) signingConfig signingConfigs.negozio
         }
     }
 
