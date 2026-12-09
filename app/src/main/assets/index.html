@@ -229,6 +229,11 @@ button:focus-visible{outline:3px solid var(--crema);outline-offset:2px;border-ra
       <button class="btn ghost sm" id="unlockBtn">Sblocca tutti (prova)</button>
     </div>
     <button class="btn ghost sm" id="langBtn"></button>
+    <div class="homeRow" id="shopRow" hidden>
+      <button class="btn ghost sm" id="noAdsBtn" hidden></button>
+      <button class="btn ghost sm" id="privacyBtn">Privacy</button>
+      <button class="btn ghost sm" id="consentBtn" hidden>Scelte sulla pubblicità</button>
+    </div>
     <p class="small" id="verLine"></p>
     <span class="pill coins" id="homeCoins"><span class="coin"></span><span class="cval">0</span></span>
   </section>
@@ -290,7 +295,7 @@ const $ = id => document.getElementById(id);
 const LANG = EP_LANG.pick();
 const T = (s, v) => EP_LANG.t(LANG, s, v);
 document.documentElement.lang = LANG;
-const VERSION = "0.7";
+const VERSION = "0.8";
 // testi fissi della pagina (bottoni, titoli, etichette): traduce quelli che hanno una voce nel dizionario
 function translateDom(root){
   if(LANG==="it") return;
@@ -1078,7 +1083,8 @@ function finish(won){
     card.innerHTML=`<h2>${T(["Fatto!","Ottimo!","Perfetto!"][stars-1])}</h2>
       <div class="stars">${[0,1,2].map(i=>`<span class="${i<stars?"on":""}">★</span>`).join("")}</div>
       <p>${T("{n} punti",{n:score})}${winShots>0?` · ${winShots===1?T("1 tiro avanzato è diventato bonus"):T("{n} tiri avanzati sono diventati bonus",{n:winShots})}`:""}</p>
-      <p class="gain">${T("+{n} gettoni",{n:winCoins})}${save.streak>=2?` · ${T("serie di {n} vittorie",{n:save.streak})}`:""}</p>
+      <p class="gain" id="winGain">${T("+{n} gettoni",{n:winCoins})}${save.streak>=2?` · ${T("serie di {n} vittorie",{n:save.streak})}`:""}</p>
+      ${NAT.on()&&winCoins>0?`<button class="btn adBtn" data-act="dblAd" ${NAT.ready()?"":"disabled"}>${NAT.label(T("Raddoppia: +{n} gettoni",{n:winCoins}))}</button>`:""}
       ${worldEnd?`<p style="color:var(--crema-hi)">${T("Hai sbloccato il mondo «{w}»!",{w:WORLDS[L.world+1].name})}</p>`:""}
       <div class="row">${last?`<button class="btn" data-act="map">${T("Mappa")}</button>`:`<button class="btn" data-act="next">${T("Avanti")}</button>`}<button class="btn ghost" data-act="retry">${T("Rigioca")}</button></div>
       ${last?`<p class="small">${T("Hai finito tutti i {n} livelli. Sei un barista leggendario!",{n:LEVELS.length})}</p>`:""}`;
@@ -1088,6 +1094,7 @@ function finish(won){
     sfx.lose(); buzz(90);
     const canMore = shots<=0 && goldLeft>0 && !L.moreUsed;
     card.innerHTML=`<h2>${T("Quasi!")}</h2><p>${T(L.reason)} ${T("Mancano {n} chicchi d'oro.",{n:goldLeft})}</p>
+      ${canMore&&NAT.on()?`<button class="btn adBtn" data-act="moreAd" ${NAT.ready()?"":"disabled"}>${NAT.label("+5 tiri")}</button>`:""}
       ${canMore?`<button class="btn" data-act="more" ${save.gettoni>=MORE_COST?"":"disabled"}>${T("+5 tiri · {n} gettoni",{n:MORE_COST})}</button><p class="small">${T("Hai {n} gettoni",{n:save.gettoni})}</p>`:""}
       ${(save.fails[lvIndex]||0)===2?`<p class="small">${T("Se perdi ancora, Sofia ti dà una mano.")}</p>`:""}
       <div class="row"><button class="btn" data-act="retry">${T("Riprova")}</button><button class="btn ghost" data-act="map">${T("Mappa")}</button></div>`;
@@ -1095,7 +1102,7 @@ function finish(won){
   updateHud(); $("veil").hidden=false;
 }
 $("card").addEventListener("click",e=>{
-  const a=e.target.closest("[data-act]")?.dataset.act; if(!a||["daily","spin","close","boost","play","pclose"].includes(a)) return;
+  const a=e.target.closest("[data-act]")?.dataset.act; if(!a||["daily","spin","close","boost","play","pclose","moreAd","dblAd"].includes(a)) return;
   $("veil").hidden=true;
   if(a==="more"){ if(save.gettoni<MORE_COST){ $("veil").hidden=false; return; } save.gettoni-=MORE_COST; save.fails[lvIndex]=Math.max(0,(save.fails[lvIndex]||1)-1); persist(); L.moreUsed=true; shots+=5; state="aim"; floats.push({x:W/2,y:300,txt:"+5 tiri!",t:0,big:true}); buzz(30); updateHud(); return; }
   if(a==="next") startLevel(lvIndex+1); else if(a==="retry") startLevel(lvIndex); else if(a==="map") showMap();
@@ -1488,6 +1495,62 @@ $("card").addEventListener("click",e=>{
   else if(a==="spin"){ ensureAudio(); spinWheel(); }
   else if(a==="close"){ $("veil").hidden=true; paintCoins(); }
 });
+/* ================== 0.8: ponte con Android (video con premio, togli pubblicità, privacy) ================== */
+// Nel browser (versione web) non c'è niente di tutto questo: i pulsanti restano nascosti.
+const NAT={
+  on(){ return !!(window.EPAndroid&&EPAndroid.adReady); },
+  ready(){ try{ return EPAndroid.adReady(); }catch(e){ return false; } },
+  noAds(){ try{ return !!(window.EPAndroid&&EPAndroid.noAds&&EPAndroid.noAds()); }catch(e){ return false; } },
+  // chi ha tolto la pubblicità riceve il premio senza video
+  label(txt){ return NAT.noAds()? T("{t} · gratis",{t:T(txt)}) : "🎬 "+T("Video: {t}",{t:T(txt)}); },
+  cb:{}, ask(tag,fn){ NAT.cb[tag]=fn; ensureAudio(); EPAndroid.showReward(tag); }
+};
+window.EPNative={
+  onReward(tag,ok){ const fn=NAT.cb[tag]; delete NAT.cb[tag]; if(fn) fn(ok); },
+  onState(){ paintShop(); document.querySelectorAll(".adBtn").forEach(b=>{ if(!b.dataset.used) b.disabled=!NAT.ready(); }); }
+};
+$("card").addEventListener("click",e=>{
+  const el=e.target.closest("[data-act]"); if(!el) return; const a=el.dataset.act;
+  if(a==="moreAd"){
+    if(L.moreUsed) return;
+    $("veil").hidden=true;
+    NAT.ask("more",ok=>{
+      if(!ok||L.moreUsed||state!=="over"){ $("veil").hidden=false; return; }
+      save.fails[lvIndex]=Math.max(0,(save.fails[lvIndex]||1)-1); persist();
+      L.moreUsed=true; shots+=5; state="aim"; floats.push({x:W/2,y:300,txt:"+5 tiri!",t:0,big:true}); buzz(30); updateHud();
+    });
+  } else if(a==="dblAd"){
+    if(el.dataset.used) return; el.disabled=true;
+    NAT.ask("dbl",ok=>{
+      if(!ok){ el.disabled=!NAT.ready(); return; }
+      el.dataset.used="1"; save.gettoni=(save.gettoni||0)+winCoins; persist(); paintCoins(); sfx.win(); buzz([30,40,60]);
+      const g=$("winGain"); if(g) g.textContent=T("+{n} gettoni",{n:winCoins*2});
+      el.textContent=T("Gettoni raddoppiati!");
+    });
+  }
+});
+function paintShop(){
+  if(!window.EPAndroid||!EPAndroid.isStore) return;
+  $("shopRow").hidden=false;
+  const b=$("noAdsBtn"), price=EPAndroid.noAdsPrice?EPAndroid.noAdsPrice():"";
+  if(NAT.noAds()){ b.hidden=false; b.disabled=true; b.textContent=T("Senza pubblicità ✓"); }
+  else if(EPAndroid.noAdsPending&&EPAndroid.noAdsPending()){ b.hidden=false; b.disabled=true; b.textContent=T("Pagamento in attesa…"); }
+  else if(price){ b.hidden=false; b.disabled=false; b.textContent=T("Togli pubblicità · {p}",{p:price}); }
+  else b.hidden=true;
+  $("consentBtn").hidden=!(EPAndroid.privacyOptionsRequired&&EPAndroid.privacyOptionsRequired());
+}
+$("noAdsBtn").addEventListener("click",()=>{ $("veil").hidden=false; $("card").innerHTML=`<h2>${T("Togli pubblicità")}</h2>
+  <p>${T("Nel gioco i video non sono mai obbligatori. Con questo acquisto ricevi subito tutti i premi dei video, senza guardarli. Paghi una volta sola, vale per sempre.")}</p>
+  <div class="row"><button class="btn" id="noAdsGo">${T("Compra · {p}",{p:EPAndroid.noAdsPrice()})}</button><button class="btn ghost" data-act="close">${T("Non ora")}</button></div>`;
+  $("noAdsGo").addEventListener("click",()=>{ $("veil").hidden=true; EPAndroid.buyNoAds(); });
+});
+$("privacyBtn").addEventListener("click",()=>{ try{ EPAndroid.openPrivacy(); }catch(e){} });
+$("consentBtn").addEventListener("click",()=>{ try{ EPAndroid.privacyOptions(); }catch(e){} });
+// versione per il negozio: niente pulsante "Sblocca tutti (prova)"
+const STORE=!!(window.EPAndroid&&EPAndroid.isStore&&EPAndroid.isStore());
+if(STORE){ $("unlockBtn").hidden=true; if(save.unlockAll){ save.unlockAll=false; persist(); } $("verLine").textContent=T("Versione {v} · {n} livelli in {w} mondi",{v:VERSION,n:80,w:8}); }
+paintShop();
+
 artReady.then(()=>{ paintCoins(); if(!$("home").hidden) checkDaily(); });
 
 // per i test automatici

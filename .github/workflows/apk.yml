@@ -1,4 +1,4 @@
-name: Crea APK
+name: Crea APK e AAB
 on:
   push:
     branches: [main]
@@ -16,7 +16,7 @@ jobs:
           java-version: '17'
       - uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.7'
+          gradle-version: '8.14.3'
       - name: Musica CC0 da OpenGameArt (se manca)
         run: |
           if [ ! -f app/src/main/assets/musica/musica-gioco.mp3 ]; then
@@ -30,18 +30,39 @@ jobs:
             ffmpeg -v error -y -i mocha.mp3 -af loudnorm=I=-18:TP=-1.5 -ac 2 -ar 44100 -b:a 128k ../app/src/main/assets/musica/musica-gioco.mp3
             cd .. && rm -rf tmpm && ls -la app/src/main/assets/musica
           fi
-      - name: Costruisci APK
-        run: gradle :app:assembleDebug --no-daemon
+      - name: Chiave del Play Store (dai segreti di GitHub, se ci sono)
+        env:
+          KEY_B64: ${{ secrets.EP_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KEY_B64" ]; then
+            echo "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            echo "EP_UPLOAD_KEYSTORE=$RUNNER_TEMP/upload.jks" >> "$GITHUB_ENV"
+            echo "Chiave trovata: l'AAB sara' firmato."
+          else
+            echo "::warning::Segreto EP_UPLOAD_KEYSTORE_B64 mancante: l'AAB esce NON firmato."
+          fi
+      - name: Costruisci APK di prova e AAB per il Play Store
+        env:
+          EP_UPLOAD_PASSWORD: ${{ secrets.EP_UPLOAD_PASSWORD }}
+          EP_UPLOAD_ALIAS: ${{ secrets.EP_UPLOAD_ALIAS }}
+        run: gradle :app:assembleProvaDebug :app:bundleNegozioRelease --no-daemon
+      - name: Prepara i file
+        run: |
+          cp app/build/outputs/apk/prova/debug/app-prova-debug.apk EspressoPop.apk
+          cp app/build/outputs/bundle/negozioRelease/app-negozio-release.aab EspressoPop-PlayStore.aab
+          if [ -n "$EP_UPLOAD_KEYSTORE" ]; then jarsigner -verify EspressoPop-PlayStore.aab | tail -1; fi
+          ls -la *.apk *.aab
       - uses: actions/upload-artifact@v4
         with:
-          name: espresso-pop-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
-      - name: Pubblica l'APK nella pagina Releases
+          name: espresso-pop
+          path: |
+            EspressoPop.apk
+            EspressoPop-PlayStore.aab
+      - name: Pubblica APK e AAB nella pagina Releases
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cp app/build/outputs/apk/debug/app-debug.apk EspressoPop.apk
           VER=$(grep -oP "versionName '\\K[^']+" app/build.gradle)
           TAG="v${VER}-build${{ github.run_number }}"
           LATEST="--latest"; [ "${{ github.ref_name }}" != "main" ] && LATEST="--prerelease"
-          gh release create "$TAG" EspressoPop.apk --target "${{ github.sha }}" --title "Espresso Pop ${VER} (build ${{ github.run_number }})" --notes "APK di prova da installare sul telefono Android." $LATEST
+          gh release create "$TAG" EspressoPop.apk EspressoPop-PlayStore.aab --target "${{ github.sha }}" --title "Espresso Pop ${VER} (build ${{ github.run_number }})" --notes "EspressoPop.apk = versione di prova da installare sul telefono. EspressoPop-PlayStore.aab = file da caricare sul Play Store." $LATEST

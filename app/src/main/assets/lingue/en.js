@@ -180,5 +180,20 @@ EP_LANG.dict.en = {
   "Costa ★ {c} · hai ★ {a}": "Costs ★ {c} · you have ★ {a}",
   "Sistema!": "Fix it!",
   "Bar completato!": "Café complete!",
-  "Hai sistemato tutto il bar di Sofia.": "You fixed up all of Sofia's café."
+  "Hai sistemato tutto il bar di Sofia.": "You fixed up all of Sofia's café.",
+  // 0.8: video con premio, togli pubblicità, privacy
+  "Video: {t}": "Video: {t}",
+  "{t} · gratis": "{t} · free",
+  "Raddoppia: +{n} gettoni": "Double it: +{n} tokens",
+  "Gettoni raddoppiati!": "Tokens doubled!",
+  "Togli pubblicità": "Remove ads",
+  "Togli pubblicità · {p}": "Remove ads · {p}",
+  "Senza pubblicità ✓": "Ad-free ✓",
+  "Pagamento in attesa…": "Payment pending…",
+  "Nel gioco i video non sono mai obbligatori. Con questo acquisto ricevi subito tutti i premi dei video, senza guardarli. Paghi una volta sola, vale per sempre.": "Videos are never mandatory in this game. With this purchase you get every video reward instantly, without watching. Pay once, keep it forever.",
+  "Compra · {p}": "Buy · {p}",
+  "Non ora": "Not now",
+  "Privacy": "Privacy",
+  "Scelte sulla pubblicità": "Ad choices",
+  "Versione {v} · {n} livelli in {w} mondi": "Version {v} · {n} levels in {w} worlds"
 };
